@@ -13,10 +13,10 @@ import {
   Platform, 
   ScrollView,
   Animated,
-  SafeAreaView,
   Keyboard,
   TouchableWithoutFeedback
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import CountryPickerModal, { CountryPickerButton } from '../components/CountryPickerModal';
 import { LanguagePill } from '../components/LanguageSelector';
@@ -63,12 +63,14 @@ export default function LoginScreen({ navigation, route }) {
   // Modale personnalisée Mot de passe oublié
   const [forgotModalVisible, setForgotModalVisible] = useState(false);
   const [forgotId, setForgotId] = useState('');
-  const [forgotStep, setForgotStep] = useState(1); // 1 = Saisie, 2 = Code 6 chiffres + Nouveau mot de passe
+  const [forgotStep, setForgotStep] = useState(1); // 1 = Numéro, 2 = Code 6 chiffres, 3 = Nouveau mot de passe
   const [forgotCode, setForgotCode] = useState('');
   const [expectedForgotCode, setExpectedForgotCode] = useState('');
   const [forgotCountdown, setForgotCountdown] = useState(300); // 5 minutes
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
   const forgotOtpRef = useRef(null);
 
@@ -243,18 +245,12 @@ export default function LoginScreen({ navigation, route }) {
     }
   };
 
-  // Étape 2 : Vérification du code 6 chiffres et mise à jour du mot de passe
-  const handleConfirmNewPassword = async () => {
+  // Étape 2 : Vérification stricte du code SMS (sans mélanger avec le mot de passe)
+  const handleVerifyForgotCodeOnly = async () => {
     const cleanCode = forgotCode.trim();
-    const cleanPass = newPassword.trim();
 
     if (cleanCode.length !== 6) {
-      Alert.alert(t('auth.codeRequired'), t('auth.incompleteCodeDesc'));
-      return;
-    }
-
-    if (cleanPass.length < 6) {
-      Alert.alert(t('common.error'), t('auth.passwordSixDigits'));
+      Alert.alert(t('auth.codeRequired') || "Code requis", t('auth.incompleteCodeDesc') || "Veuillez saisir les 6 chiffres du code reçu par SMS.");
       return;
     }
 
@@ -262,22 +258,79 @@ export default function LoginScreen({ navigation, route }) {
     try {
       const verif = await verifyPhoneCode(forgotId, cleanCode, expectedForgotCode, selectedCountry.dialCode);
       if (!verif.success) {
-        Alert.alert(t('auth.invalidCode'), t('auth.invalidCodeDesc'));
+        Alert.alert(t('auth.invalidCode') || "Code incorrect", t('auth.invalidCodeDesc') || "Le code saisi est incorrect ou a expiré. Veuillez vérifier les 6 chiffres saisis.");
         setForgotLoading(false);
         return;
       }
 
+      // Code validé avec succès -> Passage à l'Étape 3 : Création du nouveau mot de passe
+      setForgotStep(3);
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      Alert.alert(t('common.error'), t('auth.networkErrorDesc'));
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  // Étape 3 : Enregistrement et synchronisation du nouveau mot de passe
+  const handleSaveNewPassword = async () => {
+    const cleanPass = newPassword.trim();
+    const cleanConfirm = confirmPassword.trim();
+
+    if (cleanPass.length < 6) {
+      Alert.alert(t('common.error') || "Format requis", t('auth.passwordSixDigits') || "Le mot de passe doit être composé d'exactement 6 chiffres.");
+      return;
+    }
+
+    if (cleanPass !== cleanConfirm) {
+      Alert.alert("Mots de passe non identiques", "La confirmation ne correspond pas au nouveau mot de passe saisi. Veuillez vous assurer que les deux saisies sont identiques.");
+      return;
+    }
+
+    setForgotLoading(true);
+    try {
       const res = await resetPasswordWithPhone(forgotId, cleanPass, selectedCountry.dialCode);
       if (res.success) {
-        Alert.alert(t('common.success'), t('auth.resetSuccess'));
-        setIdentifier(forgotId);
-        setForgotModalVisible(false);
-        setForgotStep(1);
-        setForgotCode('');
-        setNewPassword('');
-        setForgotId('');
+        Alert.alert(
+          "Mot de passe mis à jour 🎉",
+          "Votre nouveau mot de passe a été enregistré avec succès ! Vous pouvez vous connecter dès maintenant.",
+          [
+            {
+              text: "Se connecter",
+              onPress: () => {
+                setIdentifier(forgotId);
+                setPassword(cleanPass);
+                setForgotModalVisible(false);
+                setForgotStep(1);
+                setForgotCode('');
+                setNewPassword('');
+                setConfirmPassword('');
+                setForgotId('');
+              }
+            }
+          ]
+        );
       } else {
-        Alert.alert(t('common.error'), res.error || t('auth.loginError'));
+        if (res.errorType === 'NO_ACCOUNT') {
+          Alert.alert(
+            t('auth.accountNotFound') || "Compte introuvable",
+            res.error || "Aucun compte n'est associé à ce numéro de téléphone. Souhaitez-vous créer un compte ?",
+            [
+              {
+                text: t('auth.registerLink') || "Créer un compte",
+                onPress: () => {
+                  setForgotModalVisible(false);
+                  navigation.navigate('Register', { prefilledPhone: cleanPhoneDigits(forgotId, selectedCountry.dialCode) });
+                }
+              },
+              { text: t('common.cancel') || "Annuler", style: "cancel" }
+            ]
+          );
+        } else {
+          Alert.alert(t('common.error'), res.error || t('auth.loginError'));
+        }
       }
     } catch (error) {
       Alert.alert(t('common.error'), t('auth.networkErrorDesc'));
@@ -291,6 +344,7 @@ export default function LoginScreen({ navigation, route }) {
     setForgotStep(1);
     setForgotCode('');
     setNewPassword('');
+    setConfirmPassword('');
     setForgotModalVisible(true);
   };
 
@@ -446,7 +500,7 @@ export default function LoginScreen({ navigation, route }) {
             <View style={styles.modalTopRow}>
               <View style={styles.modalBadgeCircle}>
                 <Ionicons 
-                  name={forgotStep === 1 ? "key" : "shield-checkmark"} 
+                  name={forgotStep === 1 ? "key" : forgotStep === 2 ? "shield-checkmark" : "lock-closed"} 
                   size={26} 
                   color="#003880" 
                 />
@@ -461,10 +515,15 @@ export default function LoginScreen({ navigation, route }) {
             </View>
 
             <Text style={styles.modalTitleCentered}>
-              {forgotStep === 1 ? "Mot de passe oublié" : "Vérification du code"}
+              {forgotStep === 1 
+                ? "Mot de passe oublié" 
+                : forgotStep === 2 
+                  ? "Vérification du code" 
+                  : "Nouveau mot de passe"}
             </Text>
             
-            {forgotStep === 1 ? (
+            {/* ÉTAPE 1 : SAISIE DU NUMÉRO DE TÉLÉPHONE */}
+            {forgotStep === 1 && (
               <>
                 <Text style={styles.modalDescCentered}>
                   Saisissez votre numéro de téléphone pour recevoir votre code de réinitialisation.
@@ -513,7 +572,10 @@ export default function LoginScreen({ navigation, route }) {
                   <Text style={styles.modalCancelLinkText}>Annuler</Text>
                 </TouchableOpacity>
               </>
-            ) : (
+            )}
+
+            {/* ÉTAPE 2 : VÉRIFICATION STRICTE DU CODE SMS (SANS MOT DE PASSE) */}
+            {forgotStep === 2 && (
               <>
                 <Text style={styles.modalDescCentered}>
                   Saisissez le code à 6 chiffres envoyé au{'\n'}
@@ -556,7 +618,7 @@ export default function LoginScreen({ navigation, route }) {
                   </View>
                 </View>
 
-                {/* COMPTE À REBOURS RENVOI */}
+                {/* COMPTE À REBOURS RENVOI (5 MINUTES) */}
                 <View style={styles.resendRow}>
                   {forgotCountdown > 0 ? (
                     <Text style={styles.countdownText}>
@@ -575,8 +637,44 @@ export default function LoginScreen({ navigation, route }) {
                   )}
                 </View>
 
-                {/* CHAMP NOUVEAU MOT DE PASSE */}
-                <View style={[styles.inputContainer, { marginTop: 4 }]}>
+                {/* BOUTON VÉRIFIER LE CODE */}
+                <TouchableOpacity 
+                  style={[
+                    styles.modalConfirmBtn,
+                    forgotCode.length === 6 ? styles.modalConfirmBtnActive : styles.modalConfirmBtnDisabled
+                  ]} 
+                  onPress={handleVerifyForgotCodeOnly}
+                  disabled={forgotLoading || forgotCode.length !== 6}
+                  activeOpacity={0.85}
+                >
+                  {forgotLoading ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={styles.modalConfirmBtnText}>Vérifier le code</Text>
+                      <Ionicons name="checkmark-circle-outline" size={18} color="#fff" style={{ marginLeft: 6 }} />
+                    </View>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.modalCancelLink} 
+                  onPress={() => setForgotStep(1)}
+                >
+                  <Text style={styles.modalCancelLinkText}>Changer de numéro de téléphone</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            {/* ÉTAPE 3 : DÉFINITION ET CONFIRMATION DU NOUVEAU MOT DE PASSE */}
+            {forgotStep === 3 && (
+              <>
+                <Text style={styles.modalDescCentered}>
+                  Créez votre nouveau mot de passe à 6 chiffres pour sécuriser votre compte.
+                </Text>
+
+                {/* CHAMP 1 : NOUVEAU MOT DE PASSE */}
+                <View style={[styles.inputContainer, { marginTop: 8 }]}>
                   <Ionicons name="lock-closed-outline" size={20} color="#003880" style={styles.inputIcon} />
                   <TextInput
                     style={styles.inputField}
@@ -591,6 +689,7 @@ export default function LoginScreen({ navigation, route }) {
                   <TouchableOpacity 
                     onPress={() => setShowNewPassword(!showNewPassword)}
                     style={styles.eyeIcon}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Ionicons 
                       name={showNewPassword ? "eye-off-outline" : "eye-outline"} 
@@ -600,13 +699,40 @@ export default function LoginScreen({ navigation, route }) {
                   </TouchableOpacity>
                 </View>
 
+                {/* CHAMP 2 : CONFIRMATION DU NOUVEAU MOT DE PASSE */}
+                <View style={[styles.inputContainer, { marginTop: 10 }]}>
+                  <Ionicons name="shield-checkmark-outline" size={20} color="#003880" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.inputField}
+                    placeholder="Confirmer le mot de passe (6 chiffres)"
+                    placeholderTextColor="#94A3B8"
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    secureTextEntry={!showConfirmPassword}
+                    keyboardType="numeric"
+                    maxLength={6}
+                  />
+                  <TouchableOpacity 
+                    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                    style={styles.eyeIcon}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Ionicons 
+                      name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} 
+                      size={20} 
+                      color="#64748B" 
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* BOUTON ENREGISTRER LE NOUVEAU MOT DE PASSE */}
                 <TouchableOpacity 
                   style={[
                     styles.modalConfirmBtn,
-                    (forgotCode.length === 6 && newPassword.length >= 6) ? styles.modalConfirmBtnActive : styles.modalConfirmBtnDisabled
+                    (newPassword.length === 6 && confirmPassword.length === 6) ? styles.modalConfirmBtnActive : styles.modalConfirmBtnDisabled
                   ]} 
-                  onPress={handleConfirmNewPassword}
-                  disabled={forgotLoading || forgotCode.length !== 6 || newPassword.length < 6}
+                  onPress={handleSaveNewPassword}
+                  disabled={forgotLoading || newPassword.length !== 6 || confirmPassword.length !== 6}
                   activeOpacity={0.85}
                 >
                   {forgotLoading ? (
@@ -621,9 +747,9 @@ export default function LoginScreen({ navigation, route }) {
 
                 <TouchableOpacity 
                   style={styles.modalCancelLink} 
-                  onPress={() => setForgotStep(1)}
+                  onPress={() => setForgotStep(2)}
                 >
-                  <Text style={styles.modalCancelLinkText}>Changer de numéro de téléphone</Text>
+                  <Text style={styles.modalCancelLinkText}>Retour à la saisie du code</Text>
                 </TouchableOpacity>
               </>
             )}

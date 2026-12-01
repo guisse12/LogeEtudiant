@@ -14,8 +14,9 @@ import {
   Keyboard
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { updatePassword } from 'firebase/auth';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { updatePassword, deleteUser } from 'firebase/auth';
 import { db, auth } from '../config/firebase';
 import { logoutUser } from '../services/authService';
 import LanguageSelectorCard, { LanguagePill } from '../components/LanguageSelector';
@@ -261,6 +262,60 @@ export default function ProfileScreen({ navigation }) {
     );
   };
 
+  // Suppression de compte utilisateur (Exigence Apple App Store 5.1.1)
+  const handleDeleteOwnAccount = () => {
+    Alert.alert(
+      t('profile.deleteAccountTitle'),
+      t('profile.deleteAccountConfirm'),
+      [
+        { text: t('common.cancel'), style: "cancel" },
+        {
+          text: t('profile.deleteAccountBtn'),
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const user = auth.currentUser;
+              if (!user) return;
+              setUpdating(true);
+
+              // 1. Neutraliser et libérer le numéro dans Firestore
+              try {
+                await updateDoc(doc(db, "users", user.uid), {
+                  isDeleted: true,
+                  statut: 'supprime',
+                  statutCompte: 'supprime',
+                  telephone: `supprime_${Date.now()}_${user.uid}`,
+                  email: `supprime_${Date.now()}_${user.uid}@supprime.local`,
+                  deletedAt: new Date(),
+                });
+              } catch (e) {}
+
+              try {
+                await deleteDoc(doc(db, "users", user.uid));
+              } catch (e) {}
+
+              // 2. Supprimer le compte Firebase Auth
+              try {
+                await deleteUser(user);
+              } catch (authErr) {
+                // Si la session est ancienne, on déconnecte proprement après suppression Firestore
+                await logoutUser();
+              }
+
+              Alert.alert(t('common.success'), t('profile.deleteAccountSuccess'));
+              navigation.replace('Login');
+            } catch (err) {
+              console.error("Erreur suppression compte :", err);
+              Alert.alert(t('common.error'), "Impossible de supprimer le compte pour le moment.");
+            } finally {
+              setUpdating(false);
+            }
+          }
+        }
+      ]
+    );
+  };
+
   if (loading) {
     return (
       <View style={styles.loaderContainer}>
@@ -281,7 +336,8 @@ export default function ProfileScreen({ navigation }) {
   const isBailleur = !isAdmin && role === 'bailleur';
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F7FAFC' }} edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.container}>
       {/* BARRE DE RETOUR ET RACCOURCI LANGUE */}
       <View style={styles.topNavRow}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -468,6 +524,14 @@ export default function ProfileScreen({ navigation }) {
         <Text style={styles.logoutButtonText}>{t('profile.logoutBtn')}</Text>
       </TouchableOpacity>
 
+      {/* BOUTON SUPPRESSION DE COMPTE (CONFORMITÉ APP STORE iOS) */}
+      {!isAdmin && (
+        <TouchableOpacity style={styles.deleteAccountButton} onPress={handleDeleteOwnAccount}>
+          <Ionicons name="trash-outline" size={16} color="#DC2626" style={{ marginRight: 6 }} />
+          <Text style={styles.deleteAccountButtonText}>{t('profile.deleteAccountBtn')}</Text>
+        </TouchableOpacity>
+      )}
+
       {/* MODALE DE MODIFICATION DU MOT DE PASSE SANS AUCUN EMAIL */}
       <Modal 
         visible={passwordModalVisible} 
@@ -568,7 +632,8 @@ export default function ProfileScreen({ navigation }) {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -577,7 +642,7 @@ const styles = StyleSheet.create({
     padding: 18, 
     backgroundColor: '#F7FAFC', 
     flexGrow: 1, 
-    paddingTop: 36,
+    paddingTop: Platform.OS === 'ios' ? 12 : 36,
     paddingBottom: 40 
   },
   loaderContainer: { 
@@ -859,6 +924,22 @@ const styles = StyleSheet.create({
   },
   modalCancelBtnText: {
     color: '#64748B',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  deleteAccountButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    backgroundColor: '#FEF2F2',
+  },
+  deleteAccountButtonText: {
+    color: '#DC2626',
     fontSize: 14,
     fontWeight: '600',
   },

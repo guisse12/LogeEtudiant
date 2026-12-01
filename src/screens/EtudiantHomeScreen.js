@@ -10,17 +10,17 @@ import {
   Linking, 
   Alert, 
   TextInput, 
-  SafeAreaView, 
   Platform, 
   StatusBar 
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { collection, getDocs, query, where, doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db, auth } from '../config/firebase';
 import { logoutUser } from '../services/authService';
 import { formatCleanFullName } from '../utils/nameFormatter';
 import { UNIVERSITES, SENEGAL_REGIONS, getUniversitiesForCountry } from '../services/universityService';
-import { DEFAULT_COUNTRY, getCountryById } from '../services/countryService';
+import { DEFAULT_COUNTRY, getCountryById, getCountryCoordinates } from '../services/countryService';
 import CountryPickerModal from '../components/CountryPickerModal';
 import { useTranslation } from '../i18n';
 import { registerForPushNotificationsAsync, subscribeToUserNotifications } from '../services/notificationService';
@@ -712,8 +712,9 @@ export default function EtudiantHomeScreen({ navigation }) {
                         activeOpacity={0.8}
                         onPress={(e) => {
                           e.stopPropagation();
-                          const lat = item.localisation?.latitude || 14.69275;
-                          const lng = item.localisation?.longitude || -17.44667;
+                          const defaultCoords = getCountryCoordinates(item.countryId || selectedCountry?.id || 'SN');
+                          const lat = typeof item.localisation?.latitude === 'number' ? item.localisation.latitude : defaultCoords.lat;
+                          const lng = typeof item.localisation?.longitude === 'number' ? item.localisation.longitude : defaultCoords.lng;
                           Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
                         }}
                       >

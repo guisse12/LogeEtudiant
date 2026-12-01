@@ -10,16 +10,19 @@ import {
   TextInput,
   Modal,
   ScrollView,
-  SafeAreaView,
   Platform,
   StatusBar,
   KeyboardAvoidingView,
   Keyboard
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { db } from '../config/firebase';
-import { collection, getDocs, deleteDoc, doc, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, updateDoc, setDoc, query, where } from 'firebase/firestore';
 import { formatCleanFullName } from '../utils/nameFormatter';
+import { cleanPhoneDigits } from '../services/authService';
+import { SUBSCRIPTION_PLANS, getSubscriptionStatus, activateSubscription } from '../services/subscriptionService';
+import { sendAppNotification } from '../services/notificationService';
 
 export default function AdminUsersScreen({ navigation }) {
   const [users, setUsers] = useState([]);
@@ -33,6 +36,10 @@ export default function AdminUsersScreen({ navigation }) {
   const [editPhone, setEditPhone] = useState('');
   const [editRole, setEditRole] = useState('etudiant');
   const [savingEdit, setSavingEdit] = useState(false);
+
+  // Modal d'activation d'abonnement Pro (Bailleur)
+  const [proModalUser, setProModalUser] = useState(null);
+  const [activatingPro, setActivatingPro] = useState(false);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -59,9 +66,12 @@ export default function AdminUsersScreen({ navigation }) {
   }, []);
 
   const handleDeleteUser = (id, email) => {
+    const userToDelete = users.find(u => u.id === id);
+    const targetPhone = userToDelete?.telephone ? cleanPhoneDigits(userToDelete.telephone) : '';
+
     Alert.alert(
       "Supprimer l'utilisateur",
-      `Êtes-vous sûr de vouloir supprimer définitivement le compte de ${email || 'cet utilisateur'} ?`,
+      `Êtes-vous sûr de vouloir supprimer définitivement le compte de ${email || userToDelete?.nomComplet || 'cet utilisateur'} ?\n\nLe numéro de téléphone sera immédiatement libéré pour une nouvelle réinscription.`,
       [
         { text: "Annuler", style: "cancel" },
         { 
@@ -69,39 +79,61 @@ export default function AdminUsersScreen({ navigation }) {
           style: "destructive",
           onPress: async () => {
             try {
-              // 1. Désactivation et marquage immédiat en base
+              // 1. Libération immédiate du numéro et neutralisation (Soft-delete garanti)
               try {
                 await updateDoc(doc(db, "users", id), {
                   isDeleted: true,
                   statut: 'supprime',
-                  statutValidation: 'rejete',
-                  deletedAt: new Date(),
+                  statutCompte: 'supprime',
+                  telephone: `supprime_${Date.now()}_${id}`,
+                  email: `supprime_${Date.now()}_${id}@supprime.local`,
+                  deletedAt: new Date()
                 });
               } catch (softErr) {
-                console.warn("Soft delete doc warning:", softErr);
+                console.warn("Soft-delete warning:", softErr);
               }
 
-              // 2. Blocage dans la liste noire banned_users
-              try {
-                await setDoc(doc(db, "banned_users", id), {
-                  uid: id,
-                  email: email || '',
-                  deletedAt: new Date(),
-                });
-              } catch (banErr) {
-                console.warn("banned_users warning:", banErr);
-              }
-
-              // 3. Tentative de suppression physique
+              // 2. Suppression physique du document dans Firestore
               try {
                 await deleteDoc(doc(db, "users", id));
               } catch (delErr) {
                 console.warn("deleteDoc warning:", delErr);
               }
 
-              // 4. Retrait immédiat de l'affichage local
+              // 3. Nettoyage de sécurité dans banned_users pour ne pas bloquer une réinscription future
+              try {
+                await deleteDoc(doc(db, "banned_users", id));
+              } catch (banCleanErr) {}
+
+              // 4. Nettoyage des vérifications SMS associées au numéro
+              if (targetPhone) {
+                try {
+                  await deleteDoc(doc(db, "phone_verifications", targetPhone));
+                } catch (pvErr) {}
+
+                // Neutraliser d'éventuels doublons orphelins avec ce même numéro
+                try {
+                  const qDup = query(collection(db, "users"), where("telephone", "==", targetPhone));
+                  const dupSnap = await getDocs(qDup);
+                  dupSnap.forEach(async (dSnap) => {
+                    if (dSnap.id !== id) {
+                      try {
+                        await deleteDoc(doc(db, "users", dSnap.id));
+                      } catch (dErr) {
+                        await updateDoc(doc(db, "users", dSnap.id), {
+                          isDeleted: true,
+                          statut: 'supprime',
+                          telephone: `supprime_${Date.now()}_${dSnap.id}`
+                        }).catch(() => {});
+                      }
+                    }
+                  });
+                } catch (dupErr) {}
+              }
+
+              // 5. Retrait immédiat de l'affichage local
               setUsers(prev => prev.filter(u => u.id !== id));
-              Alert.alert("Succès", "Compte utilisateur supprimé avec succès.");
+              Alert.alert("Succès", "Compte supprimé et numéro de téléphone libéré avec succès.");
             } catch (error) {
               console.error("Erreur suppression utilisateur :", error);
               setUsers(prev => prev.filter(u => u.id !== id));
@@ -149,6 +181,36 @@ export default function AdminUsersScreen({ navigation }) {
       Alert.alert("Erreur", "Impossible de mettre à jour le profil.");
     } finally {
       setSavingEdit(false);
+    }
+  };
+
+  // Activer l'abonnement Pro d'un bailleur après paiement
+  const handleActivateProPlan = async (plan) => {
+    if (!proModalUser) return;
+    setActivatingPro(true);
+    try {
+      const res = await activateSubscription(proModalUser.id, plan.id);
+      if (res.success) {
+        sendAppNotification({
+          userId: proModalUser.id,
+          title: '👑 Abonnement Bailleur Pro activé !',
+          body: `Votre ${plan.name} a été activé par l'administrateur. Vous pouvez publier vos logements en illimité.`,
+          type: 'subscription',
+        }).catch(() => {});
+
+        const userName = formatCleanFullName(proModalUser);
+        setProModalUser(null);
+        await fetchUsers();
+        Alert.alert(
+          "Abonnement activé 🎉",
+          `Le compte Bailleur Pro de ${userName} est maintenant actif (${plan.name}).`
+        );
+      }
+    } catch (err) {
+      console.error("Erreur activation Pro :", err);
+      Alert.alert("Erreur", "Impossible d'activer l'abonnement pour le moment.");
+    } finally {
+      setActivatingPro(false);
     }
   };
 
@@ -301,6 +363,7 @@ export default function AdminUsersScreen({ navigation }) {
           const isBailleur = item.role === 'bailleur';
           const isAdmin = item.role === 'admin';
           const cleanName = formatCleanFullName(item);
+          const subStatus = isBailleur ? getSubscriptionStatus(item) : null;
 
           return (
             <View style={styles.card}>
@@ -335,9 +398,36 @@ export default function AdminUsersScreen({ navigation }) {
                 {item.telephone ? (
                   <Text style={styles.phone}>📞 {item.telephone}</Text>
                 ) : null}
+                {isBailleur && subStatus ? (
+                  <Text style={[
+                    styles.subStatusText,
+                    subStatus.status === 'active'
+                      ? { color: '#15803D' }
+                      : subStatus.status === 'trial'
+                      ? { color: '#0369A1' }
+                      : { color: '#DC2626' }
+                  ]}>
+                    {subStatus.status === 'active'
+                      ? `👑 Pro actif (${subStatus.daysLeft}j restants)`
+                      : subStatus.status === 'trial'
+                      ? `🎁 Essai gratuit (${subStatus.daysLeft}j restants)`
+                      : '⏳ Abonnement expiré'}
+                  </Text>
+                ) : null}
               </View>
 
               <View style={styles.actionButtons}>
+                {/* Bouton Activer Pro pour les bailleurs */}
+                {isBailleur && (
+                  <TouchableOpacity 
+                    style={styles.proBtn} 
+                    onPress={() => setProModalUser(item)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="sparkles" size={16} color="#B45309" />
+                  </TouchableOpacity>
+                )}
+
                 {/* Bouton Modifier l'utilisateur */}
                 <TouchableOpacity 
                   style={styles.editBtn} 
@@ -435,6 +525,55 @@ export default function AdminUsersScreen({ navigation }) {
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* MODAL D'ACTIVATION ABONNEMENT PRO BAILLEUR */}
+      <Modal visible={!!proModalUser} transparent animationType="fade" onRequestClose={() => setProModalUser(null)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                <Ionicons name="sparkles" size={20} color="#D97706" style={{ marginRight: 8 }} />
+                <Text style={styles.modalTitle}>Activer Bailleur Pro</Text>
+              </View>
+              <TouchableOpacity onPress={() => setProModalUser(null)} disabled={activatingPro}>
+                <Ionicons name="close-circle" size={24} color="#718096" />
+              </TouchableOpacity>
+            </View>
+
+            {proModalUser && (
+              <Text style={styles.proModalSubtitle}>
+                Bailleur : <Text style={{ fontWeight: 'bold', color: '#1A365D' }}>{formatCleanFullName(proModalUser)}</Text>
+                {proModalUser.telephone ? ` (${proModalUser.telephone})` : ''}
+              </Text>
+            )}
+
+            <Text style={[styles.modalLabel, { marginBottom: 10 }]}>
+              Choisissez la formule payée pour activer le compte :
+            </Text>
+
+            {activatingPro ? (
+              <ActivityIndicator size="large" color="#003880" style={{ marginVertical: 24 }} />
+            ) : (
+              SUBSCRIPTION_PLANS.map((plan) => (
+                <TouchableOpacity
+                  key={plan.id}
+                  style={styles.proPlanRow}
+                  onPress={() => handleActivateProPlan(plan)}
+                  activeOpacity={0.75}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.proPlanName}>{plan.name}</Text>
+                    <Text style={styles.proPlanDesc}>{plan.durationDays} jours d'accès illimité</Text>
+                  </View>
+                  <View style={styles.proPlanPricePill}>
+                    <Text style={styles.proPlanPriceText}>{plan.priceFormatted}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))
+            )}
+          </View>
+        </View>
       </Modal>
       </View>
     </SafeAreaView>
@@ -642,4 +781,50 @@ const styles = StyleSheet.create({
   modalRoleChipTextActive: { color: '#fff', fontWeight: 'bold' },
   modalSaveBtn: { backgroundColor: '#003880', padding: 13, borderRadius: 10, alignItems: 'center', marginTop: 8 },
   modalSaveBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  subStatusText: { fontSize: 11, fontWeight: '700', marginTop: 3 },
+  proBtn: {
+    padding: 7,
+    borderRadius: 8,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  proModalSubtitle: {
+    fontSize: 13,
+    color: '#4A5568',
+    marginBottom: 8,
+  },
+  proPlanRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+  },
+  proPlanName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1E293B',
+  },
+  proPlanDesc: {
+    fontSize: 11.5,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  proPlanPricePill: {
+    backgroundColor: '#003880',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    marginLeft: 10,
+  },
+  proPlanPriceText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
 });

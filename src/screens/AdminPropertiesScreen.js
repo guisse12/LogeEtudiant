@@ -9,10 +9,10 @@ import {
   ActivityIndicator,
   TextInput,
   Image,
-  SafeAreaView,
   Platform,
   StatusBar
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { db } from '../config/firebase';
 import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';

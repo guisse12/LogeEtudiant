@@ -7,7 +7,6 @@ import {
   TouchableOpacity, 
   Alert, 
   ActivityIndicator,
-  SafeAreaView,
   Platform,
   StatusBar,
   Linking,
@@ -15,6 +14,7 @@ import {
   Image,
   RefreshControl
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { db } from '../config/firebase';
 import { collection, getDocs, deleteDoc, doc, updateDoc, query, orderBy } from 'firebase/firestore';

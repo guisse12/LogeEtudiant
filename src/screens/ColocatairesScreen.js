@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { 
   StyleSheet, 
   Text, 
@@ -9,12 +9,12 @@ import {
   ScrollView,
   Linking,
   Alert,
-  SafeAreaView,
   StatusBar,
   Platform
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { collection, getDocs, query, where, doc, deleteDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, deleteDoc, getDoc } from 'firebase/firestore';
 import { useFocusEffect } from '@react-navigation/native';
 import { db, auth } from '../config/firebase';
 import { formatCleanFullName } from '../utils/nameFormatter';
@@ -47,6 +47,29 @@ export default function ColocatairesScreen({ navigation }) {
   const [annonces, setAnnonces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedUni, setSelectedUni] = useState('TOUS');
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Vérifier si l'utilisateur connecté est un Administrateur
+  useEffect(() => {
+    const checkIsAdmin = async () => {
+      if (!auth.currentUser) return;
+      const email = auth.currentUser.email || '';
+      if (email.includes('763318157') || email === 'aeers1997@gmail.com') {
+        setIsAdmin(true);
+        return;
+      }
+      try {
+        const uSnap = await getDoc(doc(db, "users", auth.currentUser.uid));
+        if (uSnap.exists()) {
+          const uData = uSnap.data();
+          if (uData.role === 'admin' || uData.telephone === '763318157' || uData.email === 'aeers1997@gmail.com') {
+            setIsAdmin(true);
+          }
+        }
+      } catch (e) {}
+    };
+    checkIsAdmin();
+  }, []);
 
   // Recharge automatiquement les annonces dès qu'on revient sur l'écran
   useFocusEffect(
@@ -123,6 +146,30 @@ export default function ColocatairesScreen({ navigation }) {
             } catch (err) {
               console.error("Erreur suppression annonce :", err);
               Alert.alert(t('common.error'), "Impossible de supprimer l'annonce pour le moment.");
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  const handleAdminDeleteAnnonce = (item) => {
+    Alert.alert(
+      "Supprimer l'annonce (Modération Admin)",
+      `En tant qu'administrateur, souhaitez-vous supprimer définitivement l'annonce de colocation de ${formatCleanFullName(item.nomEtudiant) || 'cet étudiant'} ?`,
+      [
+        { text: "Annuler", style: "cancel" },
+        { 
+          text: "Supprimer", 
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteDoc(doc(db, "coloc_annonces", item.id));
+              setAnnonces(prev => prev.filter(a => a.id !== item.id));
+              Alert.alert("Succès", "L'annonce de colocation a été retirée par l'administrateur.");
+            } catch (err) {
+              console.error("Erreur suppression annonce admin :", err);
+              Alert.alert("Erreur", "Impossible de supprimer cette annonce pour le moment.");
             }
           }
         }
@@ -232,18 +279,32 @@ export default function ColocatairesScreen({ navigation }) {
 
                       {/* Si ce n'est pas mon annonce : bouton Discuter */}
                       {!isMyPost ? (
-                        <TouchableOpacity 
-                          style={styles.chatButton}
-                          onPress={() => navigation.navigate('Chat', { 
-                            recipientId: item.etudiantId, 
-                            recipientName: formatCleanFullName(item.nomEtudiant) || "Étudiant",
-                            propertyTitle: `Coloc - ${item.universiteId}`
-                          })}
-                          activeOpacity={0.8}
-                        >
-                          <Ionicons name="chatbubbles" size={14} color="#FFF" style={{ marginRight: 5 }} />
-                          <Text style={styles.chatButtonText}>{t('coloc.chatBtn')}</Text>
-                        </TouchableOpacity>
+                        <>
+                          <TouchableOpacity 
+                            style={styles.chatButton}
+                            onPress={() => navigation.navigate('Chat', { 
+                              recipientId: item.etudiantId, 
+                              recipientName: formatCleanFullName(item.nomEtudiant) || "Étudiant",
+                              propertyTitle: `Coloc - ${item.universiteId}`
+                            })}
+                            activeOpacity={0.8}
+                          >
+                            <Ionicons name="chatbubbles" size={14} color="#FFF" style={{ marginRight: 5 }} />
+                            <Text style={styles.chatButtonText}>{t('coloc.chatBtn')}</Text>
+                          </TouchableOpacity>
+
+                          {/* Bouton de modération réservé à l'administrateur */}
+                          {isAdmin && (
+                            <TouchableOpacity 
+                              style={styles.adminDeleteButton}
+                              onPress={() => handleAdminDeleteAnnonce(item)}
+                              activeOpacity={0.8}
+                            >
+                              <Ionicons name="trash-outline" size={14} color="#DC2626" style={{ marginRight: 3 }} />
+                              <Text style={styles.adminDeleteButtonText}>Supprimer</Text>
+                            </TouchableOpacity>
+                          )}
+                        </>
                       ) : (
                         <>
                           {/* Bouton Modifier pour le propriétaire de l'annonce */}
@@ -403,5 +464,20 @@ const styles = StyleSheet.create({
     borderRadius: 8, 
     alignItems: 'center', 
     justifyContent: 'center' 
+  },
+  adminDeleteButton: {
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  adminDeleteButtonText: {
+    color: '#DC2626',
+    fontWeight: 'bold',
+    fontSize: 12,
   },
 });

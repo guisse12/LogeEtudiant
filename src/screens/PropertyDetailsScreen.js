@@ -11,17 +11,18 @@ import {
   Alert, 
   ActivityIndicator, 
   Dimensions, 
-  SafeAreaView, 
   Platform, 
   StatusBar,
   Modal,
   KeyboardAvoidingView,
   Keyboard
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import { collection, addDoc, getDocs, doc, setDoc, deleteDoc, getDoc, query, orderBy, where, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../config/firebase';
+import { getCountryCoordinates } from '../services/countryService';
 import { useTranslation } from '../i18n';
 
 const { width } = Dimensions.get('window');
@@ -306,6 +307,36 @@ export default function PropertyDetailsScreen({ route, navigation }) {
     });
   };
 
+  const isMyProperty = auth.currentUser && (
+    property.proprietaireId === auth.currentUser.uid || 
+    property.userId === auth.currentUser.uid
+  );
+
+  const handleDeleteMyProperty = () => {
+    Alert.alert(
+      "Supprimer mon annonce",
+      "Êtes-vous sûr de vouloir supprimer définitivement cette annonce de logement ?",
+      [
+        { text: "Annuler", style: "cancel" },
+        {
+          text: "Supprimer",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteDoc(doc(db, "properties", property.id));
+              Alert.alert("Succès", "Votre annonce a été supprimée avec succès.", [
+                { text: "OK", onPress: () => navigation.goBack() }
+              ]);
+            } catch (err) {
+              console.error("Erreur suppression annonce :", err);
+              Alert.alert("Erreur", "Impossible de supprimer l'annonce pour le moment.");
+            }
+          }
+        }
+      ]
+    );
+  };
+
   const handleDemarrerConversation = async () => {
     try {
       if (!auth.currentUser) return;
@@ -521,8 +552,9 @@ export default function PropertyDetailsScreen({ route, navigation }) {
           <TouchableOpacity 
             style={styles.mapContainer}
             onPress={() => {
-              const lat = property.localisation?.latitude || 14.69275;
-              const lng = property.localisation?.longitude || -17.44667;
+              const defaultCoords = getCountryCoordinates(property.countryId || 'SN');
+              const lat = typeof property.localisation?.latitude === 'number' ? property.localisation.latitude : defaultCoords.lat;
+              const lng = typeof property.localisation?.longitude === 'number' ? property.localisation.longitude : defaultCoords.lng;
               Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
             }}
             activeOpacity={0.85}
@@ -590,25 +622,40 @@ export default function PropertyDetailsScreen({ route, navigation }) {
           )}
         </View>
 
-        {/* BOUTON CONTACT WHATSAPP / TÉLÉPHONE */}
-        <TouchableOpacity 
-          style={styles.contactButton}
-          onPress={() => handleContactProprietaire(property.telephoneProprietaire || property.telephone, property.titre)}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="logo-whatsapp" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
-          <Text style={styles.contactButtonText}>{t('propertyDetails.contactOwner')}</Text>
-        </TouchableOpacity>
+        {/* BOUTON CONTACT WHATSAPP / TÉLÉPHONE (Pour les locataires) OU SUPPRIMER (Pour le propriétaire) */}
+        {!isMyProperty && (
+          <TouchableOpacity 
+            style={styles.contactButton}
+            onPress={() => handleContactProprietaire(property.telephoneProprietaire || property.telephone, property.titre)}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="logo-whatsapp" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+            <Text style={styles.contactButtonText}>{t('propertyDetails.contactOwner')}</Text>
+          </TouchableOpacity>
+        )}
 
-        {/* BOUTON SIGNALEMENT ARNAQUE */}
-        <TouchableOpacity 
-          style={styles.reportButton}
-          onPress={handleOpenReportModal}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="shield-outline" size={16} color="#DC2626" style={{ marginRight: 6 }} />
-          <Text style={styles.reportButtonText}>{t('propertyDetails.reportListing')}</Text>
-        </TouchableOpacity>
+        {/* BOUTON SIGNALEMENT ARNAQUE (Locataires) OU BOUTON SUPPRIMER (Bailleur propriétaire) */}
+        {isMyProperty ? (
+          <TouchableOpacity 
+            style={[styles.reportButton, { backgroundColor: '#FEE2E2', borderColor: '#DC2626', borderWidth: 1 }]}
+            onPress={handleDeleteMyProperty}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="trash-outline" size={18} color="#DC2626" style={{ marginRight: 6 }} />
+            <Text style={[styles.reportButtonText, { color: '#DC2626', fontWeight: 'bold' }]}>
+              {t('landlordHome.deleteListing') || "Supprimer mon annonce"}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity 
+            style={styles.reportButton}
+            onPress={handleOpenReportModal}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="shield-outline" size={16} color="#DC2626" style={{ marginRight: 6 }} />
+            <Text style={styles.reportButtonText}>{t('propertyDetails.reportListing')}</Text>
+          </TouchableOpacity>
+        )}
 
         <View style={{ height: 40 }} />
       </ScrollView>

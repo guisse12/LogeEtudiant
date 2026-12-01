@@ -5,7 +5,6 @@ import {
   View,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   ActivityIndicator,
   Alert,
@@ -13,6 +12,7 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import { auth, db } from '../config/firebase';
@@ -331,24 +331,26 @@ export default function SubscriptionScreen({ navigation }) {
           </View>
         </View>
 
-        {/* MOYENS DE PAIEMENT SÉCURISÉS PAYTECH */}
-        <View style={styles.paymentMethodsRow}>
-          <Text style={styles.paymentMethodsLabel}>{t('subscription.paymentMethodsLabel')}</Text>
-          <View style={styles.operatorBadges}>
-            <View style={[styles.opBadge, { backgroundColor: '#1DC7EA' }]}>
-              <Text style={[styles.opBadgeText, { color: '#002855' }]}>Wave</Text>
-            </View>
-            <View style={[styles.opBadge, { backgroundColor: '#FF6600' }]}>
-              <Text style={[styles.opBadgeText, { color: '#FFFFFF' }]}>Orange Money</Text>
-            </View>
-            <View style={[styles.opBadge, { backgroundColor: '#ED1C24' }]}>
-              <Text style={[styles.opBadgeText, { color: '#FFFFFF' }]}>Free Money</Text>
-            </View>
-            <View style={[styles.opBadge, { backgroundColor: '#002855' }]}>
-              <Text style={[styles.opBadgeText, { color: '#FFFFFF' }]}>💳 Visa / Mastercard</Text>
+        {/* MOYENS DE PAIEMENT SÉCURISÉS PAYTECH (ANDROID UNIQUEMENT - CONFORMITÉ APPLE 3.1.1) */}
+        {Platform.OS !== 'ios' && (
+          <View style={styles.paymentMethodsRow}>
+            <Text style={styles.paymentMethodsLabel}>{t('subscription.paymentMethodsLabel')}</Text>
+            <View style={styles.operatorBadges}>
+              <View style={[styles.opBadge, { backgroundColor: '#1DC7EA' }]}>
+                <Text style={[styles.opBadgeText, { color: '#002855' }]}>Wave</Text>
+              </View>
+              <View style={[styles.opBadge, { backgroundColor: '#FF6600' }]}>
+                <Text style={[styles.opBadgeText, { color: '#FFFFFF' }]}>Orange Money</Text>
+              </View>
+              <View style={[styles.opBadge, { backgroundColor: '#ED1C24' }]}>
+                <Text style={[styles.opBadgeText, { color: '#FFFFFF' }]}>Free Money</Text>
+              </View>
+              <View style={[styles.opBadge, { backgroundColor: '#002855' }]}>
+                <Text style={[styles.opBadgeText, { color: '#FFFFFF' }]}>💳 Visa / Mastercard</Text>
+              </View>
             </View>
           </View>
-        </View>
+        )}
 
         {/* BESOIN D'AIDE */}
         <TouchableOpacity 
@@ -361,33 +363,43 @@ export default function SubscriptionScreen({ navigation }) {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* BOUTON D'ACTION FLOTTANT EN BAS */}
-      <View style={styles.footerContainer}>
-        <TouchableOpacity
-          style={styles.ctaButton}
-          onPress={handlePay}
-          disabled={processingPayment}
-          activeOpacity={0.9}
-        >
-          {processingPayment ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <View style={styles.ctaContent}>
-              <View>
-                <Text style={styles.ctaSubtext}>
-                  {t('subscription.activatePlan', { plan: t(`subscription.plans.${currentPlanObj.id}.name`) || currentPlanObj.name })}
-                </Text>
-                <Text style={styles.ctaTitle}>
-                  {t('subscription.payAmount', { amount: currentPlanObj.priceFormatted })}
-                </Text>
+      {/* BOUTON D'ACTION FLOTTANT EN BAS (ANDROID UNIQUEMENT POUR ÉVITER REJET APPLE 3.1.1) */}
+      {Platform.OS !== 'ios' ? (
+        <View style={styles.footerContainer}>
+          <TouchableOpacity
+            style={styles.ctaButton}
+            onPress={handlePay}
+            disabled={processingPayment}
+            activeOpacity={0.9}
+          >
+            {processingPayment ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <View style={styles.ctaContent}>
+                <View>
+                  <Text style={styles.ctaSubtext}>
+                    {t('subscription.activatePlan', { plan: t(`subscription.plans.${currentPlanObj.id}.name`) || currentPlanObj.name })}
+                  </Text>
+                  <Text style={styles.ctaTitle}>
+                    {t('subscription.payAmount', { amount: currentPlanObj.priceFormatted })}
+                  </Text>
+                </View>
+                <View style={styles.ctaArrowCircle}>
+                  <Ionicons name="arrow-forward" size={18} color="#003880" />
+                </View>
               </View>
-              <View style={styles.ctaArrowCircle}>
-                <Ionicons name="arrow-forward" size={18} color="#003880" />
-              </View>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
+            )}
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <View style={styles.footerContainer}>
+          <View style={[styles.benefitsCard, { marginBottom: 0, padding: 12, backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' }]}>
+            <Text style={{ fontSize: 12.5, color: '#003880', textAlign: 'center', lineHeight: 18 }}>
+              La gestion et l'activation des abonnements Bailleur Pro s'effectuent directement auprès de l'équipe Logetudiant.
+            </Text>
+          </View>
+        </View>
+      )}
 
       {/* GUICHET DE PAIEMENT SÉCURISÉ CINETPAY (MODALE WEBVIEW INTÉGRÉE) */}
       <Modal

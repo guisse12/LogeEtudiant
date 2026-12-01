@@ -9,6 +9,8 @@ import {
   KeyboardAvoidingView, 
   Platform 
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
   collection, 
   addDoc, 
@@ -25,6 +27,7 @@ import { db, auth } from '../config/firebase';
 import { sendAppNotification } from '../services/notificationService';
 
 export default function ChatScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const { conversationId: initialConvId, recipientId, recipientName, propertyId, propertyTitle } = route.params || {};
   
   const [messages, setMessages] = useState([]);
@@ -65,7 +68,6 @@ export default function ChatScreen({ route, navigation }) {
       return;
     }
 
-    // Si on a un ID de conversation mais pas de nom direct, on va chercher l'autre participant
     const fetchOtherParticipantName = async () => {
       if (!initialConvId || !currentUserId) return;
       try {
@@ -122,7 +124,7 @@ export default function ChatScreen({ route, navigation }) {
     return () => unsubscribe();
   }, [conversationId]);
 
-  // 3. Envoyer un message
+  // 3. Envoyer un message texte
   const sendMessage = async () => {
     if (!inputText.trim() || !currentUserId) return;
 
@@ -132,7 +134,6 @@ export default function ChatScreen({ route, navigation }) {
     try {
       let activeConvId = conversationId;
 
-      // Si la conversation n'existe pas encore (premier message)
       if (!activeConvId) {
         if (!recipientId) return;
         
@@ -150,7 +151,6 @@ export default function ChatScreen({ route, navigation }) {
 
         setConversationId(activeConvId);
       } else {
-        // Mettre à jour le dernier message de la conversation existante
         const convRef = doc(db, "conversations", activeConvId);
         await updateDoc(convRef, {
           dernierMessage: textToSend,
@@ -158,14 +158,13 @@ export default function ChatScreen({ route, navigation }) {
         });
       }
 
-      // Ajouter le message dans la sous-collection "messages"
       await addDoc(collection(db, "conversations", activeConvId, "messages"), {
+        type: 'text',
         text: textToSend,
         senderId: currentUserId,
         createdAt: serverTimestamp(),
       });
 
-      // Notification Push & Cloche au destinataire
       const destId = targetRecipientId || recipientId;
       if (destId && destId !== currentUserId) {
         sendAppNotification({
@@ -210,18 +209,24 @@ export default function ChatScreen({ route, navigation }) {
         onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
       />
 
-      <View style={styles.inputContainer}>
+      {/* ZONE DE SAISIE PAR ÉCRIT UNIQUEMENT */}
+      <View style={[styles.inputContainer, { paddingBottom: Math.max(10, insets.bottom) }]}>
         <TextInput
           style={styles.input}
           placeholder="Écrivez votre message..."
-          placeholderTextColor="#A0AEC0"
+          placeholderTextColor="#94A3B8"
           value={inputText}
           onChangeText={setInputText}
           multiline
           maxLength={500}
         />
-        <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
-          <Text style={styles.sendButtonText}>Envoyer</Text>
+        <TouchableOpacity 
+          style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]} 
+          onPress={sendMessage}
+          disabled={!inputText.trim()}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="send" size={16} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -229,12 +234,12 @@ export default function ChatScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7FAFC' },
+  container: { flex: 1, backgroundColor: '#F8FAFC' },
   messageList: { padding: 15, paddingBottom: 20 },
   messageBubble: {
     maxWidth: '75%',
     padding: 12,
-    borderRadius: 15,
+    borderRadius: 16,
     marginBottom: 10,
   },
   myMessage: {
@@ -243,13 +248,15 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 2,
   },
   otherMessage: {
-    backgroundColor: '#EDF2F7',
+    backgroundColor: '#FFFFFF',
     alignSelf: 'flex-start',
     borderBottomLeftRadius: 2,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
-  messageText: { fontSize: 15 },
+  messageText: { fontSize: 15, lineHeight: 21 },
   myMessageText: { color: '#FFFFFF' },
-  otherMessageText: { color: '#2D3748' },
+  otherMessageText: { color: '#1E293B' },
   inputContainer: {
     flexDirection: 'row',
     padding: 10,
@@ -260,24 +267,27 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#F7FAFC',
+    backgroundColor: '#F1F5F9',
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    borderRadius: 20,
-    paddingHorizontal: 15,
+    borderRadius: 22,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     maxHeight: 100,
     fontSize: 15,
-    color: '#2D3748',
+    color: '#1E293B',
   },
   sendButton: {
     marginLeft: 10,
     backgroundColor: '#003880',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  sendButtonText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 14 },
+  sendButtonDisabled: {
+    backgroundColor: '#94A3B8',
+    opacity: 0.6,
+  },
 });

@@ -144,6 +144,32 @@ export const sendRealSms = async (phone, codeOrMessage, type = 'inscription', di
         }
       }
 
+      // Étape C : Si le Sender ID personnalisé 'Logetudiant' est rejeté par l'opérateur (ex: Free Sénégal ou en attente NINEA), tentative avec l'expéditeur garanti Termii
+      if (!response.ok || data.error || (data.code && data.code !== 'ok')) {
+        try {
+          const defaultSenderResp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              to: plainPhoneWithoutPlus,
+              from: 'Termii',
+              sms: messageBody,
+              type: 'plain',
+              channel: 'generic',
+              api_key: SMS_CONFIG.TERMII.API_KEY,
+            }),
+          });
+          const defaultSenderData = await defaultSenderResp.json().catch(() => ({}));
+          if (defaultSenderResp.ok && (defaultSenderData.message_id || defaultSenderData.code === 'ok' || defaultSenderData.message === 'Successfully Sent')) {
+            response = defaultSenderResp;
+            data = defaultSenderData;
+          }
+        } catch (dsErr) {}
+      }
+
       // Vérification du succès de délivrance
       const isDelivered = response.ok && (
         Boolean(data.message_id) || 

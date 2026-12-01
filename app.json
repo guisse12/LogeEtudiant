@@ -2,14 +2,17 @@
   "expo": {
     "name": "Logetudiant",
     "slug": "LogeEtudiant",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon-square.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
+      "icon": "./assets/icon-ios.png",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "NSLocationWhenInUseUsageDescription": "Logetudiant a besoin de votre position pour afficher les logements étudiants autour de vous.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Logetudiant a besoin de votre position pour afficher les logements étudiants autour de vous.",
         "NSPhotoLibraryUsageDescription": "Logetudiant a besoin d'accéder à vos photos pour vous permettre de publier des logements.",
         "LSApplicationQueriesSchemes": [
           "whatsapp",
@@ -21,7 +24,7 @@
         "NSCameraUsageDescription": "Logetudiant a besoin d'accéder à votre appareil photo pour vous permettre de prendre en photo les documents et logements."
       },
       "bundleIdentifier": "com.capico.logeetudiant",
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "icon": "./assets/icon-square.png",
@@ -30,7 +33,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.capico.logeetudiant",
-      "versionCode": 25,
+      "versionCode": 27,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
         "android.permission.INTERNET",

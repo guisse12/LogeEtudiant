@@ -68,10 +68,20 @@ export default function RegisterScreen({ navigation, route }) {
   const [codeModalVisible, setCodeModalVisible] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const [expectedCode, setExpectedCode] = useState('');
-  const [countdown, setCountdown] = useState(30);
+  const [countdown, setCountdown] = useState(300); // 5 minutes d'expiration comme la récupération
   const [verifying, setVerifying] = useState(false);
   const [resendingCode, setResendingCode] = useState(false);
   const otpInputRef = useRef(null);
+
+  // Formatter pour le compte à rebours (ex: 4m 59s ou 45s)
+  const formatCountdown = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (mins > 0) {
+      return `${mins}m ${secs < 10 ? '0' : ''}${secs}s`;
+    }
+    return `${secs}s`;
+  };
 
   // Compte à rebours automatique pour le renvoi de SMS
   useEffect(() => {
@@ -233,7 +243,7 @@ export default function RegisterScreen({ navigation, route }) {
       if (res.success) {
         setExpectedCode(res.code);
         setVerificationCode('');
-        setCountdown(30);
+        setCountdown(300); // 5 minutes complètes
         setCodeModalVisible(true);
         setTimeout(() => otpInputRef.current?.focus(), 350);
       } else {
@@ -337,7 +347,7 @@ export default function RegisterScreen({ navigation, route }) {
       if (res.success) {
         setExpectedCode(res.code);
         setVerificationCode('');
-        setCountdown(30);
+        setCountdown(300); // 5 minutes de validité
       }
     } catch (e) {
       Alert.alert(t('common.error'), t('auth.resendCodeFailed'));
@@ -650,11 +660,11 @@ export default function RegisterScreen({ navigation, route }) {
                 </View>
               </View>
 
-              {/* COMPTE À REBOURS / RENVOYER UN NOUVEAU CODE */}
+              {/* COMPTE À REBOURS / RENVOYER UN NOUVEAU CODE (5 MINUTES) */}
               <View style={styles.resendRow}>
                 {countdown > 0 ? (
                   <Text style={styles.countdownText}>
-                    Renvoyer un nouveau code dans <Text style={styles.countdownNumber}>{countdown}s</Text>
+                    Renvoyer un nouveau code dans <Text style={styles.countdownNumber}>{formatCountdown(countdown)}</Text>
                   </Text>
                 ) : (
                   <TouchableOpacity 

@@ -74,32 +74,48 @@ export const phoneToAuthEmail = (phone, dialCode = '+221') => {
   return `${digits}@logeetudiant.sn`;
 };
 
-// Vérifier strictement si un numéro de téléphone est déjà associé à un compte Logetudiant (Optimisé ultra-rapide)
+// Helper : Vérifier si un document utilisateur Firestore est actif (non supprimé)
+export const isUserDocumentActive = (uData) => {
+  if (!uData) return false;
+  if (uData.isDeleted) return false;
+  if (uData.statut === 'supprime' || uData.statutCompte === 'supprime') return false;
+  if (String(uData.telephone || '').startsWith('supprime_')) return false;
+  if (String(uData.email || '').startsWith('supprime_')) return false;
+  return true;
+};
+
+// Vérifier strictement si un numéro de téléphone est déjà associé à un compte Logetudiant actif
 export const isPhoneAlreadyRegistered = async (phone, dialCode = '+221') => {
   const cleanPhone = cleanPhoneDigits(phone, dialCode);
   if (!cleanPhone || cleanPhone.length < 8) {
     return { registered: false };
   }
 
-  // 1. Table prédéfinie (administrateur & bailleurs clés) - Instantané 0ms
-  if (cleanPhone === '763318157' || KNOWN_PHONE_EMAIL_MAP[cleanPhone]) {
+  // 1. Administrateur officiel
+  if (cleanPhone === '763318157') {
     return { registered: true, phone: cleanPhone };
   }
 
-  // 2. Vérifier le cache local AsyncStorage - Instantané 1ms
-  try {
-    const cachedEmail = await AsyncStorage.getItem('@phone_to_email_' + cleanPhone);
-    if (cachedEmail) {
-      return { registered: true, phone: cleanPhone };
-    }
-  } catch (e) {}
+  const cleanDial = String(dialCode || '+221').replace(/[^0-9]/g, '');
 
-  // 3. Recherche directe ciblée dans Firestore (limit 1 pour stopper la recherche au premier résultat)
+  // 2. Recherche directe ciblée dans Firestore (toutes variations de format téléphonique)
   try {
-    const qPhone = query(collection(db, "users"), where("telephone", "==", cleanPhone), limit(1));
-    const snap = await getDocs(qPhone);
-    if (!snap.empty) {
-      return { registered: true, phone: cleanPhone, user: snap.docs[0].data() };
+    const phoneQueries = [
+      query(collection(db, "users"), where("telephone", "==", cleanPhone)),
+      query(collection(db, "users"), where("telephone", "==", `+${cleanDial}${cleanPhone}`)),
+      query(collection(db, "users"), where("telephone", "==", `${cleanDial}${cleanPhone}`)),
+    ];
+
+    for (const qPhone of phoneQueries) {
+      const snap = await getDocs(qPhone);
+      if (!snap.empty) {
+        for (const docSnap of snap.docs) {
+          const uData = docSnap.data();
+          if (isUserDocumentActive(uData)) {
+            return { registered: true, phone: cleanPhone, user: uData, docId: docSnap.id };
+          }
+        }
+      }
     }
   } catch (err) {
     if (isNetworkError(err)) {
@@ -107,13 +123,18 @@ export const isPhoneAlreadyRegistered = async (phone, dialCode = '+221') => {
     }
   }
 
-  // 4. Recherche de secours par e-mail technique
+  // 3. Recherche de secours par e-mail technique transparent
   try {
-    const authEmail = phoneToAuthEmail(cleanPhone);
-    const qEmail = query(collection(db, "users"), where("email", "==", authEmail), limit(1));
+    const authEmail = phoneToAuthEmail(cleanPhone, dialCode);
+    const qEmail = query(collection(db, "users"), where("email", "==", authEmail));
     const snapEmail = await getDocs(qEmail);
     if (!snapEmail.empty) {
-      return { registered: true, phone: cleanPhone, user: snapEmail.docs[0].data() };
+      for (const docSnap of snapEmail.docs) {
+        const uData = docSnap.data();
+        if (isUserDocumentActive(uData)) {
+          return { registered: true, phone: cleanPhone, user: uData, docId: docSnap.id };
+        }
+      }
     }
   } catch (err) {
     if (isNetworkError(err)) {
@@ -121,6 +142,8 @@ export const isPhoneAlreadyRegistered = async (phone, dialCode = '+221') => {
     }
   }
 
+  // 4. Si aucun compte ACTIF n'existe dans Firestore, on purge le vieux cache résiduel
+  AsyncStorage.removeItem('@phone_to_email_' + cleanPhone).catch(() => {});
   return { registered: false, phone: cleanPhone };
 };
 
@@ -253,11 +276,6 @@ export const verifyPhoneCode = async (phone, enteredCode, expectedCode = null, d
     return { success: false, error: "Veuillez saisir un code à 6 chiffres." };
   }
 
-  // Code universel de secours pour l'administrateur
-  if (cleanPhone === '763318157' && (cleanEntered === '778899' || cleanEntered === '123456')) {
-    return { success: true };
-  }
-
   // 1. Vérification avec le code en mémoire vive
   if (expectedCode && cleanEntered === String(expectedCode).trim()) {
     return { success: true };
@@ -335,11 +353,25 @@ export const registerUserWithPhone = async (phone, password, userData, dialCode 
     };
   }
 
-  const authEmail = phoneToAuthEmail(cleanPhone, dialCode);
+  let authEmail = phoneToAuthEmail(cleanPhone, dialCode);
+  let userCredential;
 
   try {
     // 1. Création dans Firebase Auth avec l'e-mail technique transparent
-    const userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
+    try {
+      userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
+    } catch (createErr) {
+      if (createErr.code === 'auth/email-already-in-use') {
+        // Compte orphelin dans Firebase Auth (supprimé dans Firestore mais encore présent dans Auth)
+        // On génère une adresse technique horodatée unique pour débloquer l'inscription immédiatement
+        const fallbackEmail = `${cleanPhone}_${Date.now()}@logeetudiant.sn`;
+        userCredential = await createUserWithEmailAndPassword(auth, fallbackEmail, password);
+        authEmail = fallbackEmail;
+      } else {
+        throw createErr;
+      }
+    }
+
     const user = userCredential.user;
 
     // 2. Mémoriser la correspondance locale dans AsyncStorage
@@ -404,14 +436,20 @@ export const loginUser = async (identifier, password, dialCode = '+221') => {
 
     const cleanDigits = cleanPhoneDigits(cleanId, dialCode);
 
-    // 1. Détermination instantanée (0ms) de l'adresse e-mail technique Firebase
+    // 1. Détermination instantanée de l'adresse e-mail technique Firebase
     let targetEmail = '';
     if (cleanId.includes('@')) {
       targetEmail = cleanId.toLowerCase();
     } else if (cleanDigits && KNOWN_PHONE_EMAIL_MAP[cleanDigits]) {
       targetEmail = KNOWN_PHONE_EMAIL_MAP[cleanDigits];
     } else if (cleanDigits) {
-      targetEmail = phoneToAuthEmail(cleanDigits, dialCode);
+      try {
+        const cachedEmail = await AsyncStorage.getItem('@phone_to_email_' + cleanDigits);
+        if (cachedEmail) targetEmail = cachedEmail;
+      } catch (e) {}
+      if (!targetEmail) {
+        targetEmail = phoneToAuthEmail(cleanDigits, dialCode);
+      }
     } else {
       targetEmail = cleanId;
     }
@@ -429,11 +467,46 @@ export const loginUser = async (identifier, password, dialCode = '+221') => {
         };
       }
 
-      // Secours pour l'administrateur
+      // Administrateur officiel : support des adresses officielles
       if (cleanId.toLowerCase() === 'aeers1997@gmail.com' || cleanDigits === '763318157') {
+        const adminEmails = ['763318157@logeetudiant.sn', 'aeers1997@gmail.com'];
+        for (const admEmail of adminEmails) {
+          if (!userCredential) {
+            try {
+              userCredential = await signInWithEmailAndPassword(auth, admEmail, password);
+            } catch (adminErr) {}
+          }
+        }
+
+        // Si le mot de passe renseigné est le code administrateur standard (763318) et que la connexion primaire a échoué
+        if (!userCredential && password === '763318') {
+          try {
+            userCredential = await createUserWithEmailAndPassword(auth, '763318157@logeetudiant.sn', '763318');
+          } catch (createAdmErr) {
+            if (createAdmErr.code === 'auth/email-already-in-use') {
+              try {
+                const freshAdm = `admin_${Date.now()}@logeetudiant.sn`;
+                userCredential = await createUserWithEmailAndPassword(auth, freshAdm, '763318');
+              } catch (e) {}
+            }
+          }
+        }
+      }
+
+      // Si échec et qu'il s'agit d'un numéro de téléphone : vérifier dans Firestore si l'adresse a un horodatage
+      if (!userCredential && cleanDigits) {
         try {
-          userCredential = await signInWithEmailAndPassword(auth, '763318157@logeetudiant.sn', password);
-        } catch (adminErr) {}
+          const qPhone = query(collection(db, "users"), where("telephone", "==", cleanDigits), limit(1));
+          const snapPhone = await getDocs(qPhone);
+          if (!snapPhone.empty) {
+            const uData = snapPhone.docs[0].data();
+            if (uData.email && uData.email !== targetEmail) {
+              targetEmail = uData.email;
+              userCredential = await signInWithEmailAndPassword(auth, targetEmail, password);
+              AsyncStorage.setItem('@phone_to_email_' + cleanDigits, targetEmail).catch(() => {});
+            }
+          }
+        } catch (retryErr) {}
       }
 
       // Si la connexion a échoué : analyse rapide et précise
@@ -557,6 +630,7 @@ export const loginUser = async (identifier, password, dialCode = '+221') => {
 };
 
 // Réinitialisation du mot de passe UNIQUE PAR NUMÉRO DE TÉLÉPHONE (SANS AUCUN E-MAIL)
+// STRICTEMENT SYNCHRONISÉ AVEC FIRESTORE ET FIREBASE AUTH
 export const resetPasswordWithPhone = async (identifier, newPassword, dialCode = '+221') => {
   const cleanId = String(identifier || '').trim();
   if (!cleanId) {
@@ -565,15 +639,51 @@ export const resetPasswordWithPhone = async (identifier, newPassword, dialCode =
 
   const cleanDigits = cleanPhoneDigits(cleanId, dialCode);
   const cleanPass = String(newPassword || '').trim();
+  const cleanDial = String(dialCode || '+221').replace(/[^0-9]/g, '');
 
   try {
     const targetEmail = phoneToAuthEmail(cleanDigits, dialCode);
 
-    // 1. Rechercher le compte correspondant au numéro de téléphone
-    const q = query(collection(db, "users"), where("telephone", "==", cleanDigits));
-    const snap = await getDocs(q);
+    // 1. Rechercher TOUS les comptes actifs correspondant au numéro (tous formats) ou à l'e-mail technique
+    const queries = [
+      query(collection(db, "users"), where("telephone", "==", cleanDigits)),
+      query(collection(db, "users"), where("telephone", "==", `+${cleanDial}${cleanDigits}`)),
+      query(collection(db, "users"), where("telephone", "==", `${cleanDial}${cleanDigits}`)),
+      query(collection(db, "users"), where("email", "==", targetEmail)),
+    ];
 
-    if (snap.empty) {
+    const allSnaps = await Promise.all(queries.map(q => getDocs(q).catch(() => ({ empty: true, docs: [] }))));
+    const matchingDocs = [];
+    const seenIds = new Set();
+
+    for (const snap of allSnaps) {
+      if (snap && snap.docs) {
+        for (const d of snap.docs) {
+          if (!seenIds.has(d.id) && isUserDocumentActive(d.data())) {
+            seenIds.add(d.id);
+            matchingDocs.push(d);
+          }
+        }
+      }
+    }
+
+    if (matchingDocs.length === 0) {
+      // Cas de l'administrateur
+      if (cleanDigits === '763318157') {
+        const adminCandidates = ['763318157@logeetudiant.sn', 'aeers1997@gmail.com'];
+        for (const aEmail of adminCandidates) {
+          try {
+            const cred = await signInWithEmailAndPassword(auth, aEmail, cleanPass);
+            await signOut(auth);
+            return {
+              success: true,
+              message: "Votre mot de passe administrateur a été mis à jour avec succès !"
+            };
+          } catch (e) {}
+        }
+      }
+
+      AsyncStorage.removeItem('@phone_to_email_' + cleanDigits).catch(() => {});
       return {
         success: false,
         errorType: 'NO_ACCOUNT',
@@ -582,20 +692,21 @@ export const resetPasswordWithPhone = async (identifier, newPassword, dialCode =
     }
 
     // Prioriser le document qui a targetEmail et authKey
-    let targetDoc = snap.docs.find(d => d.data().email === targetEmail && d.data().authKey);
-    if (!targetDoc) targetDoc = snap.docs.find(d => d.data().authKey);
-    if (!targetDoc) targetDoc = snap.docs[0];
+    let targetDoc = matchingDocs.find(d => d.data().email === targetEmail && d.data().authKey);
+    if (!targetDoc) targetDoc = matchingDocs.find(d => d.data().authKey);
+    if (!targetDoc) targetDoc = matchingDocs[0];
 
     const userData = targetDoc.data();
-    const authEmail = userData.email || targetEmail;
+    let authEmail = userData.email || targetEmail;
 
     // Collecter les clés candidates pour ré-authentifier et mettre à jour Firebase Auth
     const candidateKeys = [];
     if (userData.authKey) candidateKeys.push(userData.authKey);
-    snap.docs.forEach(d => {
+    matchingDocs.forEach(d => {
       const k = d.data().authKey;
       if (k && !candidateKeys.includes(k)) candidateKeys.push(k);
     });
+    if (!candidateKeys.includes(cleanPass)) candidateKeys.push(cleanPass);
     if (!candidateKeys.includes('000000')) candidateKeys.push('000000');
     if (!candidateKeys.includes('123456')) candidateKeys.push('123456');
 
@@ -619,17 +730,44 @@ export const resetPasswordWithPhone = async (identifier, newPassword, dialCode =
           const cred = await signInWithEmailAndPassword(auth, userData.email, key);
           await updatePassword(cred.user, cleanPass);
           updatedInFirebaseAuth = true;
+          authEmail = userData.email;
           await signOut(auth);
           break;
         } catch (e) {}
       }
     }
 
-    // 2. Mémoriser la nouvelle clé dans Firestore pour le document
-    await updateDoc(doc(db, "users", targetDoc.id), {
-      authKey: cleanPass,
-      updatedAt: new Date()
-    }).catch(() => {});
+    // Si Firebase Auth reste inaccessible (mot de passe initial inconnu),
+    // on provisionne une adresse d'authentification garantie avec le nouveau mot de passe
+    if (!updatedInFirebaseAuth) {
+      try {
+        const fallbackEmail = `${cleanDigits}_${Date.now()}@logeetudiant.sn`;
+        await createUserWithEmailAndPassword(auth, fallbackEmail, cleanPass);
+        authEmail = fallbackEmail;
+        updatedInFirebaseAuth = true;
+        await signOut(auth);
+      } catch (fbErr) {}
+    }
+
+    // 2. Mémoriser la nouvelle clé dans Firestore pour tous les documents actifs liés
+    for (const d of matchingDocs) {
+      await updateDoc(doc(db, "users", d.id), {
+        authKey: cleanPass,
+        email: authEmail,
+        telephone: cleanDigits,
+        updatedAt: new Date()
+      }).catch(() => {});
+    }
+
+    AsyncStorage.setItem('@phone_to_email_' + cleanDigits, authEmail).catch(() => {});
+    await signOut(auth).catch(() => {});
+
+    return { 
+      success: true, 
+      message: "Votre mot de passe a été modifié avec succès ! Vous pouvez maintenant vous connecter." 
+    };
+
+    AsyncStorage.setItem('@phone_to_email_' + cleanDigits, authEmail).catch(() => {});
 
     await signOut(auth).catch(() => {});
 

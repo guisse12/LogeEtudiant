@@ -9,11 +9,11 @@ import {
   ActivityIndicator,
   RefreshControl,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Platform,
   Image
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import { useFocusEffect } from '@react-navigation/native';
@@ -675,7 +675,32 @@ export default function AdminHomeScreen({ navigation }) {
         <Ionicons name="chevron-forward" size={18} color="#CBD5E0" />
       </TouchableOpacity>
 
-      {/* Action 5 : Mon Profil Admin */}
+      {/* Action 5 : Modérer les colocations */}
+      <TouchableOpacity 
+        style={styles.actionCard} 
+        onPress={() => navigation.navigate("Colocataires")}
+        activeOpacity={0.8}
+      >
+        <View style={[styles.actionIconWrapper, { backgroundColor: '#F0FDF4' }]}>
+          <Ionicons name="people-circle" size={24} color="#15803D" />
+        </View>
+        <View style={styles.actionTextContainer}>
+          <View style={styles.actionTitleRow}>
+            <Text style={styles.actionTitle}>Modérer les colocations</Text>
+            <View style={[styles.actionPill, { backgroundColor: '#DCFCE7' }]}>
+              <Text style={[styles.actionPillText, { color: '#15803D', fontWeight: 'bold' }]}>
+                {stats.colocCount} annonces
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.actionDescription}>
+            Consulter et supprimer les annonces de colocation non conformes ou abusives.
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color="#CBD5E0" />
+      </TouchableOpacity>
+
+      {/* Action 6 : Mon Profil Admin */}
       <TouchableOpacity 
         style={styles.actionCard} 
         onPress={() => navigation.navigate("Profile")}

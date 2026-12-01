@@ -11,10 +11,10 @@ import {
   TextInput, 
   Modal, 
   Linking, 
-  SafeAreaView, 
   Platform, 
   StatusBar 
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { collection, getDocs, query, where, doc, deleteDoc, updateDoc, addDoc, getDoc } from 'firebase/firestore';
 import * as ImagePicker from 'expo-image-picker';
@@ -35,7 +35,7 @@ import {
   getUniversitiesForCountry,
   getCitiesForCountry,
 } from '../services/universityService';
-import { AFRICAN_COUNTRIES, DEFAULT_COUNTRY, getCountryById } from '../services/countryService';
+import { AFRICAN_COUNTRIES, DEFAULT_COUNTRY, getCountryById, getCountryCoordinates } from '../services/countryService';
 import CountryPickerModal from '../components/CountryPickerModal';
 import { useTranslation } from '../i18n';
 
@@ -52,6 +52,7 @@ export default function BailleurHomeScreen({ navigation }) {
   // État pour la validation du compte bailleur
   const [statutValidation, setStatutValidation] = useState('en_attente');
   const [subInfo, setSubInfo] = useState(null);
+  const [landlordCountry, setLandlordCountry] = useState(DEFAULT_COUNTRY);
 
   // Formulaire state
   const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
@@ -127,6 +128,10 @@ export default function BailleurHomeScreen({ navigation }) {
         const userData = userSnap.data();
         setStatutValidation(userData.statutValidation || 'en_attente');
         setSubInfo(getSubscriptionStatus(userData));
+        if (userData.countryId) {
+          const uC = getCountryById(userData.countryId);
+          if (uC) setLandlordCountry(uC);
+        }
       }
 
       let list = [];
@@ -217,11 +222,19 @@ export default function BailleurHomeScreen({ navigation }) {
     if (regs && regs.length > 0) {
       const firstReg = regs[0];
       setSelectedRegion(firstReg.id);
-      if (firstReg.villes && firstReg.villes.length > 0) {
-        setSelectedVille(firstReg.villes[0].id);
-        setLatitude(firstReg.villes[0].lat || 14.69275);
-        setLongitude(firstReg.villes[0].lng || -17.44667);
-      }
+      const firstVille = (firstReg.villes && firstReg.villes[0]) || firstReg;
+      setSelectedVille(firstVille.id);
+
+      // Centrage géographique automatique sur la ville / capitale du pays choisi
+      const newLat = typeof firstVille.lat === 'number' 
+        ? firstVille.lat 
+        : (typeof firstReg.lat === 'number' ? firstReg.lat : (typeof country.lat === 'number' ? country.lat : 14.69275));
+      const newLng = typeof firstVille.lng === 'number' 
+        ? firstVille.lng 
+        : (typeof firstReg.lng === 'number' ? firstReg.lng : (typeof country.lng === 'number' ? country.lng : -17.44667));
+      setLatitude(newLat);
+      setLongitude(newLng);
+
       if (firstReg.defaultUni) {
         setUniversiteId(firstReg.defaultUni);
       } else if (firstReg.universites && firstReg.universites.length > 0) {
@@ -230,14 +243,20 @@ export default function BailleurHomeScreen({ navigation }) {
     }
   };
 
-  // Sélection d'une région administrative
+  // Sélection d'une région administrative ou ville principale
   const handleSelectRegion = (region) => {
     setSelectedRegion(region.id);
-    const defaultVilleObj = region.villes && region.villes[0];
+    const defaultVilleObj = (region.villes && region.villes[0]) || region;
     if (defaultVilleObj) {
       setSelectedVille(defaultVilleObj.id);
-      setLatitude(defaultVilleObj.lat || 14.69275);
-      setLongitude(defaultVilleObj.lng || -17.44667);
+      const newLat = typeof defaultVilleObj.lat === 'number' 
+        ? defaultVilleObj.lat 
+        : (typeof region.lat === 'number' ? region.lat : (typeof selectedCountry?.lat === 'number' ? selectedCountry.lat : 14.69275));
+      const newLng = typeof defaultVilleObj.lng === 'number' 
+        ? defaultVilleObj.lng 
+        : (typeof region.lng === 'number' ? region.lng : (typeof selectedCountry?.lng === 'number' ? selectedCountry.lng : -17.44667));
+      setLatitude(newLat);
+      setLongitude(newLng);
     }
     if (selectedCountry?.id === 'SN' || !selectedCountry) {
       const zoneUnis = getUniversitesByZone(region.id);
@@ -260,14 +279,37 @@ export default function BailleurHomeScreen({ navigation }) {
   // Sélection d'une ville précise dans la région
   const handleSelectVille = (ville) => {
     setSelectedVille(ville.id);
-    if (ville.lat) setLatitude(ville.lat);
-    if (ville.lng) setLongitude(ville.lng);
+    if (typeof ville.lat === 'number' && typeof ville.lng === 'number') {
+      setLatitude(ville.lat);
+      setLongitude(ville.lng);
+    } else if (currentRegion && typeof currentRegion.lat === 'number' && typeof currentRegion.lng === 'number') {
+      setLatitude(currentRegion.lat);
+      setLongitude(currentRegion.lng);
+    }
     
     // Si une université est située dans cette ville spécifique, la proposer
     const cityUnis = getUniversitesByVille(ville.id, selectedCountry?.id || 'SN');
     if (cityUnis.length > 0 && !cityUnis.some(u => u.id === universiteId)) {
       setUniversiteId(cityUnis[0].id);
     }
+  };
+
+  // Recentrer manuellement les coordonnées GPS sur la ville ou région sélectionnée
+  const handleRecenterOnSelectedLocation = () => {
+    const activeVille = currentRegion?.villes?.find(v => v.id === selectedVille) || currentRegion?.villes?.[0];
+    const targetLat = typeof activeVille?.lat === 'number' 
+      ? activeVille.lat 
+      : (typeof currentRegion?.lat === 'number' ? currentRegion.lat : (typeof selectedCountry?.lat === 'number' ? selectedCountry.lat : 14.69275));
+    const targetLng = typeof activeVille?.lng === 'number' 
+      ? activeVille.lng 
+      : (typeof currentRegion?.lng === 'number' ? currentRegion.lng : (typeof selectedCountry?.lng === 'number' ? selectedCountry.lng : -17.44667));
+    
+    setLatitude(targetLat);
+    setLongitude(targetLng);
+    Alert.alert(
+      "Position réalignée",
+      `Les coordonnées GPS ont été calées sur : ${activeVille?.nom || currentRegion?.nom || selectedCountry?.name}`
+    );
   };
 
   const handleOpenModal = (bien = null) => {
@@ -303,8 +345,10 @@ export default function BailleurHomeScreen({ navigation }) {
       setTelephone(bien.telephoneProprietaire || bien.telephone || '');
       setAdresse(bien.localisation?.adresse || '');
       setMediasUris(bien.images || bien.medias || []);
-      setLatitude(bien.localisation?.latitude || 14.69275);
-      setLongitude(bien.localisation?.longitude || -17.44667);
+
+      const countryFallback = getCountryCoordinates(c.id);
+      setLatitude(typeof bien.localisation?.latitude === 'number' ? bien.localisation.latitude : countryFallback.lat);
+      setLongitude(typeof bien.localisation?.longitude === 'number' ? bien.localisation.longitude : countryFallback.lng);
 
       let initialReg = bien.localisation?.zoneId || bien.localisation?.regionId;
       if (!initialReg) {
@@ -316,19 +360,38 @@ export default function BailleurHomeScreen({ navigation }) {
       setSelectedVille(bien.localisation?.villeId || 'DAKAR_VILLE');
     } else {
       setEditingBien(null);
-      setSelectedCountry(DEFAULT_COUNTRY);
+      const initialCountry = landlordCountry || DEFAULT_COUNTRY;
+      setSelectedCountry(initialCountry);
       setTitre('');
       setDescription('');
       setPrix('');
       setType('Studio');
-      setUniversiteId('UCAD');
       setTelephone('');
       setAdresse('');
       setMediasUris([]);
-      setSelectedRegion('DAKAR');
-      setSelectedVille('DAKAR_VILLE');
-      setLatitude(14.69275);
-      setLongitude(-17.44667);
+
+      const regs = getCitiesForCountry(initialCountry.id);
+      const firstReg = (regs && regs[0]) || SENEGAL_REGIONS[0];
+      const firstVille = (firstReg.villes && firstReg.villes[0]) || firstReg;
+      setSelectedRegion(firstReg.id);
+      setSelectedVille(firstVille.id);
+
+      const newLat = typeof firstVille.lat === 'number' 
+        ? firstVille.lat 
+        : (typeof firstReg.lat === 'number' ? firstReg.lat : (typeof initialCountry.lat === 'number' ? initialCountry.lat : 14.69275));
+      const newLng = typeof firstVille.lng === 'number' 
+        ? firstVille.lng 
+        : (typeof firstReg.lng === 'number' ? firstReg.lng : (typeof initialCountry.lng === 'number' ? initialCountry.lng : -17.44667));
+      setLatitude(newLat);
+      setLongitude(newLng);
+
+      if (firstReg.defaultUni) {
+        setUniversiteId(firstReg.defaultUni);
+      } else if (firstReg.universites && firstReg.universites.length > 0) {
+        setUniversiteId(firstReg.universites[0].id);
+      } else {
+        setUniversiteId('UCAD');
+      }
     }
     setModalVisible(true);
   };
@@ -851,8 +914,11 @@ export default function BailleurHomeScreen({ navigation }) {
                 <View style={styles.gpsCardPro}>
                   <View style={styles.gpsHeader}>
                     <View style={styles.gpsCoordsBox}>
-                      <Text style={styles.gpsCoordsTitle}>
-                        {t('landlordHome.gpsTitle', { region: currentRegion.nom, city: currentRegion.villes.find(v => v.id === selectedVille)?.nom || 'Sénégal' })}
+                      <Text style={styles.gpsCoordsTitle} numberOfLines={1}>
+                        {t('landlordHome.gpsTitle', { 
+                          region: currentRegion?.nom || selectedCountry?.name || 'Région', 
+                          city: (currentRegion?.villes?.find(v => v.id === selectedVille)?.nom) || currentRegion?.nom || selectedCountry?.name || 'Sénégal' 
+                        })}
                       </Text>
                       <Text style={styles.gpsCoordsValue}>
                         Lat : <Text style={styles.gpsBold}>{typeof latitude === 'number' ? latitude.toFixed(5) : latitude}</Text>  |  Lng : <Text style={styles.gpsBold}>{typeof longitude === 'number' ? longitude.toFixed(5) : longitude}</Text>
@@ -860,26 +926,43 @@ export default function BailleurHomeScreen({ navigation }) {
                     </View>
                   </View>
 
-                  <View style={styles.gpsActionsRow}>
+                  {/* Ligne 1 : Les 2 actions de positionnement */}
+                  <View style={styles.gpsRowTop}>
                     <TouchableOpacity 
                       style={styles.gpsCaptureBtn} 
                       onPress={handleUseCurrentLocation}
                       disabled={gpsCapturing}
+                      activeOpacity={0.8}
                     >
-                      <Ionicons name="navigate-outline" size={15} color="#FFF" style={{ marginRight: 6 }} />
-                      <Text style={styles.gpsCaptureBtnText}>
+                      <Ionicons name="navigate" size={13} color="#FFF" style={{ marginRight: 5 }} />
+                      <Text style={styles.gpsCaptureBtnText} numberOfLines={1}>
                         {gpsCapturing ? t('landlordHome.detectingGps') : t('landlordHome.useCurrentGps')}
                       </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity 
-                      style={styles.gpsVerifyBtn}
-                      onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`)}
+                      style={styles.gpsRecenterBtn}
+                      onPress={handleRecenterOnSelectedLocation}
+                      activeOpacity={0.8}
                     >
-                      <Ionicons name="map-outline" size={15} color="#003880" style={{ marginRight: 6 }} />
-                      <Text style={styles.gpsVerifyBtnText}>{t('landlordHome.verifyOnMaps')}</Text>
+                      <Ionicons name="locate" size={13} color="#003880" style={{ marginRight: 5 }} />
+                      <Text style={styles.gpsRecenterBtnText} numberOfLines={1}>
+                        {t('landlordHome.recenterGps')}
+                      </Text>
                     </TouchableOpacity>
                   </View>
+
+                  {/* Ligne 2 : Vérification directe sur Maps */}
+                  <TouchableOpacity 
+                    style={styles.gpsVerifyBtn}
+                    onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`)}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="map-outline" size={14} color="#003880" style={{ marginRight: 6 }} />
+                    <Text style={styles.gpsVerifyBtnText}>
+                      {t('landlordHome.verifyOnMapsFull')}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               </View>
 
@@ -954,7 +1037,7 @@ export default function BailleurHomeScreen({ navigation }) {
               {/* BOUTONS D'ACTION */}
               <View style={styles.modalButtons}>
                 <TouchableOpacity style={styles.cancelButton} onPress={() => setModalVisible(false)}>
-                  <Text style={styles.cancelButtonText}>{t('landlordHome.cancel')}</Text>
+                  <Text style={styles.cancelButtonText}>{t('landlordHome.cancel') === 'landlordHome.cancel' ? 'Annuler' : (t('landlordHome.cancel') || 'Annuler')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.saveButton} onPress={handleSaveProperty}>
@@ -1316,17 +1399,19 @@ const styles = StyleSheet.create({
   zoneTextSelected: { color: '#fff', fontWeight: 'bold' },
 
   // CARTE GPS PRO
-  gpsCardPro: { backgroundColor: '#F7FAFC', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#CBD5E0', marginBottom: 6 },
+  gpsCardPro: { backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 6 },
   gpsHeader: { marginBottom: 10 },
-  gpsCoordsBox: { backgroundColor: '#EDF2F7', padding: 8, borderRadius: 6 },
-  gpsCoordsTitle: { fontSize: 10, fontWeight: 'bold', color: '#718096', textTransform: 'uppercase', marginBottom: 2 },
-  gpsCoordsValue: { fontSize: 12, color: '#4A5568' },
+  gpsCoordsBox: { backgroundColor: '#F1F5F9', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: '#003880' },
+  gpsCoordsTitle: { fontSize: 11, fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 2 },
+  gpsCoordsValue: { fontSize: 12, color: '#1E293B', fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace', fontWeight: '600' },
   gpsBold: { fontWeight: 'bold', color: '#003880' },
-  gpsActionsRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  gpsCaptureBtn: { flex: 1.5, backgroundColor: '#003880', paddingVertical: 9, borderRadius: 6, alignItems: 'center', marginRight: 6 },
-  gpsCaptureBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: 'bold' },
-  gpsVerifyBtn: { flex: 1, backgroundColor: '#EFF6FF', paddingVertical: 9, borderRadius: 6, alignItems: 'center', borderWidth: 1, borderColor: '#BFDBFE' },
-  gpsVerifyBtnText: { color: '#003880', fontSize: 12, fontWeight: 'bold' },
+  gpsRowTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
+  gpsCaptureBtn: { flex: 1, backgroundColor: '#003880', paddingVertical: 10, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
+  gpsCaptureBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  gpsRecenterBtn: { flex: 1, backgroundColor: '#F8FAFC', paddingVertical: 10, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#CBD5E1', flexDirection: 'row', justifyContent: 'center' },
+  gpsRecenterBtnText: { color: '#003880', fontSize: 11, fontWeight: '700' },
+  gpsVerifyBtn: { width: '100%', backgroundColor: '#EFF6FF', paddingVertical: 9, paddingHorizontal: 10, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#BFDBFE', flexDirection: 'row', justifyContent: 'center' },
+  gpsVerifyBtnText: { color: '#003880', fontSize: 12, fontWeight: '700' },
 
   // UPLOAD PHOTOS EN ZONE TIRETEE
   uploadDashedZone: {

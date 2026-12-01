@@ -1,5 +1,6 @@
 import { collection, doc, setDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { getCountryCoordinates } from './countryService';
 import {
   PANAFRICAN_DATA,
   getAvailableCountries,
@@ -704,20 +705,28 @@ export const getUniversitiesForCountry = (countryId = 'SN') => {
 
 /**
  * Obtenir la liste unifiée des régions / villes d'un pays
+ * Chaque région / ville comporte désormais ses coordonnées géographiques précises (lat & lng)
  */
 export const getCitiesForCountry = (countryId = 'SN') => {
   const code = String(countryId || 'SN').toUpperCase().trim();
   if (code === 'SN') {
     return SENEGAL_REGIONS;
   }
+  const defaultCountryCoords = getCountryCoordinates(code);
   const panVilles = getVillesByCountry(code);
-  return panVilles.map(v => ({
-    id: v.id,
-    nom: v.nom,
-    description: v.description || v.nom,
-    villes: [{ id: v.id, nom: v.nom }],
-    defaultUni: v.universites?.[0]?.id || '',
-    defaultVille: v.id,
-    universites: v.universites || [],
-  }));
+  return panVilles.map(v => {
+    const lat = typeof v.lat === 'number' ? v.lat : defaultCountryCoords.lat;
+    const lng = typeof v.lng === 'number' ? v.lng : defaultCountryCoords.lng;
+    return {
+      id: v.id,
+      nom: v.nom,
+      description: v.description || v.nom,
+      lat,
+      lng,
+      villes: [{ id: v.id, nom: v.nom, lat, lng }],
+      defaultUni: v.universites?.[0]?.id || '',
+      defaultVille: v.id,
+      universites: v.universites || [],
+    };
+  });
 };

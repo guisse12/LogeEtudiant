@@ -17,6 +17,8 @@ export const PANAFRICAN_DATA = {
               "id": "DAKAR",
               "nom": "Dakar",
               "description": "Capitale & Grand Campus",
+            "lat": 14.69275,
+            "lng": -17.44667,
               "universites": [
                   {
                       "id": "UCAD",
@@ -105,6 +107,8 @@ export const PANAFRICAN_DATA = {
               "id": "SAINT_LOUIS",
               "nom": "Saint-Louis",
               "description": "Pôle d'excellence du Nord",
+            "lat": 16.0326,
+            "lng": -16.4896,
               "universites": [
                   {
                       "id": "UGB",
@@ -124,6 +128,8 @@ export const PANAFRICAN_DATA = {
               "id": "THIES",
               "nom": "Thiès",
               "description": "Carrefour universitaire",
+            "lat": 14.791,
+            "lng": -16.9256,
               "universites": [
                   {
                       "id": "UIDT",
@@ -142,6 +148,8 @@ export const PANAFRICAN_DATA = {
               "id": "DIOURBEL_BAMBEY",
               "nom": "Bambey / Diourbel",
               "description": "Grand bassin du Baol",
+            "lat": 14.6989,
+            "lng": -16.4528,
               "universites": [
                   {
                       "id": "UADB",
@@ -159,6 +167,8 @@ export const PANAFRICAN_DATA = {
               "id": "ZIGUINCHOR",
               "nom": "Ziguinchor",
               "description": "Pôle universitaire Sud",
+            "lat": 12.5684,
+            "lng": -16.2733,
               "universites": [
                   {
                       "id": "UASZ",
@@ -177,6 +187,8 @@ export const PANAFRICAN_DATA = {
               "id": "KAOLACK",
               "nom": "Kaolack",
               "description": "Bassin Saloum",
+            "lat": 14.1378,
+            "lng": -16.0747,
               "universites": [
                   {
                       "id": "USSEIN",
@@ -206,6 +218,8 @@ export const PANAFRICAN_DATA = {
               "id": "ABIDJAN",
               "nom": "Abidjan",
               "description": "Capitale économique & Grand pôle universitaire",
+            "lat": 5.35995,
+            "lng": -4.00826,
               "universites": [
                   {
                       "id": "UFHB",
@@ -284,6 +298,8 @@ export const PANAFRICAN_DATA = {
               "id": "BOUAKE",
               "nom": "Bouaké",
               "description": "Deuxième ville universitaire",
+            "lat": 7.68889,
+            "lng": -5.03194,
               "universites": [
                   {
                       "id": "UAO",
@@ -303,6 +319,8 @@ export const PANAFRICAN_DATA = {
               "id": "YAMOUSSOUKRO",
               "nom": "Yamoussoukro",
               "description": "Capitale politique & Grandes Écoles d'Ingénieurs",
+            "lat": 6.82055,
+            "lng": -5.27667,
               "universites": [
                   {
                       "id": "INP_HB_YAKRO",
@@ -321,6 +339,8 @@ export const PANAFRICAN_DATA = {
               "id": "DALOA",
               "nom": "Daloa",
               "description": "Centre-Ouest",
+            "lat": 6.8774,
+            "lng": -6.4502,
               "universites": [
                   {
                       "id": "UJLoG",
@@ -339,6 +359,8 @@ export const PANAFRICAN_DATA = {
               "id": "KORHOGO",
               "nom": "Korhogo",
               "description": "Grand Nord Ivoirien",
+            "lat": 9.458,
+            "lng": -5.6296,
               "universites": [
                   {
                       "id": "UPGC",
@@ -357,6 +379,8 @@ export const PANAFRICAN_DATA = {
               "id": "SAN_PEDRO",
               "nom": "San-Pédro",
               "description": "Pôle Portuaire & Universitaire du Sud-Ouest",
+            "lat": 4.7485,
+            "lng": -6.6363,
               "universites": [
                   {
                       "id": "USP_CI",
@@ -375,6 +399,8 @@ export const PANAFRICAN_DATA = {
               "id": "MAN_CI",
               "nom": "Man",
               "description": "Cité des Dix-Huit Montagnes & Pôle Minier",
+            "lat": 7.4125,
+            "lng": -7.5538,
               "universites": [
                   {
                       "id": "U_MAN",
@@ -392,6 +418,8 @@ export const PANAFRICAN_DATA = {
               "id": "BONDOUKOU",
               "nom": "Bondoukou",
               "description": "Région du Gontougo",
+            "lat": 8.0402,
+            "lng": -2.8,
               "universites": [
                   {
                       "id": "UBONDOUKOU",
@@ -421,6 +449,8 @@ export const PANAFRICAN_DATA = {
               "id": "CONAKRY",
               "nom": "Conakry",
               "description": "Capitale & Plus grand pôle d'études",
+            "lat": 9.6412,
+            "lng": -13.5784,
               "universites": [
                   {
                       "id": "UGANC",
@@ -480,6 +510,8 @@ export const PANAFRICAN_DATA = {
               "id": "KANKAN",
               "nom": "Kankan",
               "description": "Haute-Guinée",
+            "lat": 10.3854,
+            "lng": -9.3057,
               "universites": [
                   {
                       "id": "UJNK",
@@ -497,6 +529,8 @@ export const PANAFRICAN_DATA = {
               "id": "KINDIA",
               "nom": "Kindia",
               "description": "Cité des Agrumes",
+            "lat": 10.0569,
+            "lng": -12.8658,
               "universites": [
                   {
                       "id": "UKINDIA",
@@ -514,6 +548,8 @@ export const PANAFRICAN_DATA = {
               "id": "MAMOU",
               "nom": "Mamou",
               "description": "Carrefour de Guinée & Pôle Technologique",
+            "lat": 10.3756,
+            "lng": -12.0911,
               "universites": [
                   {
                       "id": "IST_MAMOU",
@@ -542,6 +578,8 @@ export const PANAFRICAN_DATA = {
               "id": "YAOUNDE",
               "nom": "Yaoundé",
               "description": "Capitale politique & Haut lieu académique",
+            "lat": 3.848,
+            "lng": 11.5021,
               "universites": [
                   {
                       "id": "UY1",
@@ -590,6 +628,8 @@ export const PANAFRICAN_DATA = {
               "id": "DOUALA",
               "nom": "Douala",
               "description": "Capitale économique",
+            "lat": 4.0511,
+            "lng": 9.7679,
               "universites": [
                   {
                       "id": "UDLA",
@@ -627,6 +667,8 @@ export const PANAFRICAN_DATA = {
               "id": "BUEA",
               "nom": "Buea",
               "description": "Sud-Ouest (Silicon Mountain)",
+            "lat": 4.156,
+            "lng": 9.2435,
               "universites": [
                   {
                       "id": "UB",
@@ -645,6 +687,8 @@ export const PANAFRICAN_DATA = {
               "id": "DSCHANG",
               "nom": "Dschang",
               "description": "Ouest Cameroun",
+            "lat": 5.4436,
+            "lng": 10.0531,
               "universites": [
                   {
                       "id": "UDS",
@@ -663,6 +707,8 @@ export const PANAFRICAN_DATA = {
               "id": "NGAOUNDERE",
               "nom": "Ngaoundéré",
               "description": "Château d'eau du Cameroun",
+            "lat": 7.3195,
+            "lng": 13.5847,
               "universites": [
                   {
                       "id": "UNGAOUNDERE",
@@ -680,6 +726,8 @@ export const PANAFRICAN_DATA = {
               "id": "MAROUA",
               "nom": "Maroua",
               "description": "Extrême-Nord Camerounais",
+            "lat": 10.5909,
+            "lng": 14.3159,
               "universites": [
                   {
                       "id": "UMAROUA",
@@ -698,6 +746,8 @@ export const PANAFRICAN_DATA = {
               "id": "BAMENDA",
               "nom": "Bamenda",
               "description": "Nord-Ouest",
+            "lat": 5.9631,
+            "lng": 10.1591,
               "universites": [
                   {
                       "id": "UBAMENDA",
@@ -728,6 +778,8 @@ export const PANAFRICAN_DATA = {
               "id": "BAMAKO",
               "nom": "Bamako",
               "description": "Capitale & Colline du savoir",
+            "lat": 12.6392,
+            "lng": -8.0029,
               "universites": [
                   {
                       "id": "USTTB",
@@ -791,6 +843,8 @@ export const PANAFRICAN_DATA = {
               "id": "SEGOU",
               "nom": "Ségou",
               "description": "Cité des Balanzans",
+            "lat": 13.4317,
+            "lng": -6.2157,
               "universites": [
                   {
                       "id": "USEGOU",
@@ -820,6 +874,8 @@ export const PANAFRICAN_DATA = {
               "id": "COTONOU_CALAVI",
               "nom": "Cotonou & Abomey-Calavi",
               "description": "Grand Campus UAC & Écoles d'Excellence",
+            "lat": 6.4475,
+            "lng": 2.3556,
               "universites": [
                   {
                       "id": "UAC",
@@ -877,6 +933,8 @@ export const PANAFRICAN_DATA = {
               "id": "PARAKOU",
               "nom": "Parakou",
               "description": "Grand Nord Béninois",
+            "lat": 9.3372,
+            "lng": 2.6303,
               "universites": [
                   {
                       "id": "UP_BJ",
@@ -895,6 +953,8 @@ export const PANAFRICAN_DATA = {
               "id": "PORTO_NOVO",
               "nom": "Porto-Novo",
               "description": "Capitale Administrative & Ingénierie",
+            "lat": 6.4969,
+            "lng": 2.6289,
               "universites": [
                   {
                       "id": "UNSTIM_PNOVO",
@@ -924,6 +984,8 @@ export const PANAFRICAN_DATA = {
               "id": "LOME",
               "nom": "Lomé",
               "description": "Capitale & Campus de Lomé",
+            "lat": 6.1375,
+            "lng": 1.2125,
               "universites": [
                   {
                       "id": "UL_TG",
@@ -961,6 +1023,8 @@ export const PANAFRICAN_DATA = {
               "id": "KARA",
               "nom": "Kara",
               "description": "Pôle Universitaire du Nord",
+            "lat": 9.5511,
+            "lng": 1.1861,
               "universites": [
                   {
                       "id": "UK_TG",
@@ -991,6 +1055,8 @@ export const PANAFRICAN_DATA = {
               "id": "OUAGADOUGOU",
               "nom": "Ouagadougou",
               "description": "Capitale & Pôle d'excellence",
+            "lat": 12.3714,
+            "lng": -1.5197,
               "universites": [
                   {
                       "id": "UJKZ",
@@ -1048,6 +1114,8 @@ export const PANAFRICAN_DATA = {
               "id": "BOBO",
               "nom": "Bobo-Dioulasso",
               "description": "Capitale Économique & Deuxième Pôle Universitaire",
+            "lat": 11.1771,
+            "lng": -4.2979,
               "universites": [
                   {
                       "id": "UNB",
@@ -1075,6 +1143,8 @@ export const PANAFRICAN_DATA = {
               "id": "KOUDOUGOU",
               "nom": "Koudougou",
               "description": "Pôle Universitaire du Centre-Ouest",
+            "lat": 12.2526,
+            "lng": -2.3627,
               "universites": [
                   {
                       "id": "UNZ_BF",
@@ -1093,6 +1163,8 @@ export const PANAFRICAN_DATA = {
               "id": "FADA_NGOURMA",
               "nom": "Fada N'Gourma",
               "description": "Région de l'Est",
+            "lat": 12.0609,
+            "lng": 0.3584,
               "universites": [
                   {
                       "id": "U_FADA",
@@ -1122,6 +1194,8 @@ export const PANAFRICAN_DATA = {
               "id": "KINSHASA",
               "nom": "Kinshasa",
               "description": "Capitale & Colline Inspirée",
+            "lat": -4.4419,
+            "lng": 15.2663,
               "universites": [
                   {
                       "id": "UNIKIN",
@@ -1190,6 +1264,8 @@ export const PANAFRICAN_DATA = {
               "id": "LUBUMBASHI",
               "nom": "Lubumbashi",
               "description": "Capitale du Cuivre",
+            "lat": -11.6876,
+            "lng": 27.5026,
               "universites": [
                   {
                       "id": "UNILU",
@@ -1208,6 +1284,8 @@ export const PANAFRICAN_DATA = {
               "id": "GOMA",
               "nom": "Goma",
               "description": "Nord-Kivu",
+            "lat": -1.6585,
+            "lng": 29.2205,
               "universites": [
                   {
                       "id": "UNIGOM",
@@ -1225,6 +1303,8 @@ export const PANAFRICAN_DATA = {
               "id": "KISANGANI",
               "nom": "Kisangani",
               "description": "Province Orientale (Boyoma Singa Mwambe)",
+            "lat": 0.5153,
+            "lng": 25.191,
               "universites": [
                   {
                       "id": "UNIKIS",
@@ -1242,6 +1322,8 @@ export const PANAFRICAN_DATA = {
               "id": "BUKAVU",
               "nom": "Bukavu",
               "description": "Sud-Kivu & Lac Kivu",
+            "lat": -2.5083,
+            "lng": 28.8608,
               "universites": [
                   {
                       "id": "UOB_BUKAVU",
@@ -1280,6 +1362,8 @@ export const PANAFRICAN_DATA = {
               "id": "LIBREVILLE",
               "nom": "Libreville",
               "description": "Capitale & Grand Pôle",
+            "lat": 0.4162,
+            "lng": 9.4673,
               "universites": [
                   {
                       "id": "UOB",
@@ -1308,6 +1392,8 @@ export const PANAFRICAN_DATA = {
               "id": "FRANCEVILLE",
               "nom": "Franceville",
               "description": "Haut-Ogooué",
+            "lat": -1.6333,
+            "lng": 13.5833,
               "universites": [
                   {
                       "id": "USTM_GA",
@@ -1337,6 +1423,8 @@ export const PANAFRICAN_DATA = {
               "id": "BRAZZAVILLE",
               "nom": "Brazzaville",
               "description": "Capitale & Campus Historique",
+            "lat": -4.2634,
+            "lng": 15.2429,
               "universites": [
                   {
                       "id": "UMNG",
@@ -1366,6 +1454,8 @@ export const PANAFRICAN_DATA = {
               "id": "POINTE_NOIRE",
               "nom": "Pointe-Noire",
               "description": "Capitale Économique & Océane",
+            "lat": -4.7761,
+            "lng": 11.8635,
               "universites": [
                   {
                       "id": "IST_PN",
@@ -1395,6 +1485,8 @@ export const PANAFRICAN_DATA = {
               "id": "NIAMEY",
               "nom": "Niamey",
               "description": "Capitale & Grand Pôle Universitaire",
+            "lat": 13.5116,
+            "lng": 2.1254,
               "universites": [
                   {
                       "id": "UAM_NE",
@@ -1422,6 +1514,8 @@ export const PANAFRICAN_DATA = {
               "id": "MARADI",
               "nom": "Maradi",
               "description": "Capitale Économique du Niger",
+            "lat": 13.5,
+            "lng": 7.1017,
               "universites": [
                   {
                       "id": "UDDM_NE",
@@ -1439,6 +1533,8 @@ export const PANAFRICAN_DATA = {
               "id": "TAHOUA",
               "nom": "Tahoua",
               "description": "Ader & Pôle Pastoral",
+            "lat": 14.8888,
+            "lng": 5.2692,
               "universites": [
                   {
                       "id": "UTAHOUA",
@@ -1467,6 +1563,8 @@ export const PANAFRICAN_DATA = {
               "id": "NDJAMENA",
               "nom": "N'Djamena",
               "description": "Capitale & Grand Campus",
+            "lat": 12.1348,
+            "lng": 15.0557,
               "universites": [
                   {
                       "id": "UNDJ",
@@ -1494,6 +1592,8 @@ export const PANAFRICAN_DATA = {
               "id": "MOUNDOU",
               "nom": "Moundou",
               "description": "Capitale Économique du Sud",
+            "lat": 8.5667,
+            "lng": 16.0833,
               "universites": [
                   {
                       "id": "UMOUNDOU",
@@ -1511,6 +1611,8 @@ export const PANAFRICAN_DATA = {
               "id": "ABECHE",
               "nom": "Abéché",
               "description": "Pôle Historique de l'Est",
+            "lat": 13.8292,
+            "lng": 20.8322,
               "universites": [
                   {
                       "id": "U_ABECHE",
@@ -1539,6 +1641,8 @@ export const PANAFRICAN_DATA = {
               "id": "RABAT",
               "nom": "Rabat",
               "description": "Capitale & Grande Cité Universitaire",
+            "lat": 34.0209,
+            "lng": -6.8416,
               "universites": [
                   {
                       "id": "UM5",
@@ -1594,6 +1698,8 @@ export const PANAFRICAN_DATA = {
               "id": "CASABLANCA",
               "nom": "Casablanca & Mohammedia",
               "description": "Capitale Économique & Premier Pôle Industriel",
+            "lat": 33.5731,
+            "lng": -7.5898,
               "universites": [
                   {
                       "id": "UH2C",
@@ -1641,6 +1747,8 @@ export const PANAFRICAN_DATA = {
               "id": "AGADIR",
               "nom": "Agadir",
               "description": "Grand Pôle Universitaire du Souss-Massa & Sud Marocain",
+            "lat": 30.4278,
+            "lng": -9.5981,
               "universites": [
                   {
                       "id": "UIZ_AGADIR",
@@ -1687,6 +1795,8 @@ export const PANAFRICAN_DATA = {
               "id": "MARRAKECH",
               "nom": "Marrakech",
               "description": "Cité Impériale & Pôle Régional Marrakech-Safi",
+            "lat": 31.6295,
+            "lng": -7.9811,
               "universites": [
                   {
                       "id": "UCA_MA",
@@ -1724,6 +1834,8 @@ export const PANAFRICAN_DATA = {
               "id": "FES",
               "nom": "Fès",
               "description": "Capitale Spirituelle & Académique",
+            "lat": 34.0181,
+            "lng": -5.0078,
               "universites": [
                   {
                       "id": "USMBA",
@@ -1761,6 +1873,8 @@ export const PANAFRICAN_DATA = {
               "id": "TANGER_TETOUAN",
               "nom": "Tanger & Tétouan",
               "description": "Pôle Universitaire du Nord (Détroit & Méditerranée)",
+            "lat": 35.7595,
+            "lng": -5.834,
               "universites": [
                   {
                       "id": "UAE_TANGER",
@@ -1808,6 +1922,8 @@ export const PANAFRICAN_DATA = {
               "id": "MEKNES",
               "nom": "Meknès",
               "description": "Ville Ismaélienne & Enseignement Supérieur",
+            "lat": 33.8938,
+            "lng": -5.5516,
               "universites": [
                   {
                       "id": "UMI_MEKNES",
@@ -1835,6 +1951,8 @@ export const PANAFRICAN_DATA = {
               "id": "OUJDA",
               "nom": "Oujda",
               "description": "Capitale de l'Oriental",
+            "lat": 34.6814,
+            "lng": -1.9086,
               "universites": [
                   {
                       "id": "UMP_OUJDA",
@@ -1871,6 +1989,8 @@ export const PANAFRICAN_DATA = {
               "id": "KENITRA",
               "nom": "Kénitra",
               "description": "Région du Gharb",
+            "lat": 34.261,
+            "lng": -6.5802,
               "universites": [
                   {
                       "id": "UIT_KENITRA",
@@ -1907,6 +2027,8 @@ export const PANAFRICAN_DATA = {
               "id": "SETTAT",
               "nom": "Settat",
               "description": "Chaouia-Ouardigha",
+            "lat": 33.001,
+            "lng": -7.6166,
               "universites": [
                   {
                       "id": "UH1_SETTAT",
@@ -1942,6 +2064,8 @@ export const PANAFRICAN_DATA = {
               "id": "EL_JADIDA",
               "nom": "El Jadida",
               "description": "Pôle Atlantique Doukkala",
+            "lat": 33.2316,
+            "lng": -8.5007,
               "universites": [
                   {
                       "id": "UCD_ELJADIDA",
@@ -1969,6 +2093,8 @@ export const PANAFRICAN_DATA = {
               "id": "BENGUERIR",
               "nom": "Benguerir",
               "description": "Ville Verte Mohammed VI & Pôle d'Excellence",
+            "lat": 32.2314,
+            "lng": -7.9525,
               "universites": [
                   {
                       "id": "UM6P_BENGUERIR",
@@ -2018,6 +2144,8 @@ export const PANAFRICAN_DATA = {
               "id": "KIGALI",
               "nom": "Kigali",
               "description": "Capital & Innovation Hub",
+            "lat": -1.9441,
+            "lng": 30.0619,
               "universites": [
                   {
                       "id": "UR_KGL",
@@ -2064,6 +2192,8 @@ export const PANAFRICAN_DATA = {
               "id": "HUYE",
               "nom": "Huye (Butare)",
               "description": "Historic Intellectual & Cultural Capital",
+            "lat": -2.5967,
+            "lng": 29.7394,
               "universites": [
                   {
                       "id": "UR_HUYE",
@@ -2082,6 +2212,8 @@ export const PANAFRICAN_DATA = {
               "id": "MUSANZE",
               "nom": "Musanze (Ruhengeri)",
               "description": "Northern Province Hub",
+            "lat": -1.4989,
+            "lng": 29.6344,
               "universites": [
                   {
                       "id": "INES_RUHENGERI",
@@ -2111,6 +2243,8 @@ export const PANAFRICAN_DATA = {
               "id": "ACCRA",
               "nom": "Accra",
               "description": "Capital & Premier Academic Hub",
+            "lat": 5.6037,
+            "lng": -0.187,
               "universites": [
                   {
                       "id": "UG_GH",
@@ -2170,6 +2304,8 @@ export const PANAFRICAN_DATA = {
               "id": "KUMASI",
               "nom": "Kumasi",
               "description": "Ashanti Region Academic Hub",
+            "lat": 6.6885,
+            "lng": -1.6244,
               "universites": [
                   {
                       "id": "KNUST",
@@ -2199,6 +2335,8 @@ export const PANAFRICAN_DATA = {
               "id": "CAPE_COAST",
               "nom": "Cape Coast",
               "description": "Historic Educational Citadel",
+            "lat": 5.1054,
+            "lng": -1.2466,
               "universites": [
                   {
                       "id": "UCC_GH",
@@ -2217,6 +2355,8 @@ export const PANAFRICAN_DATA = {
               "id": "TAMALE",
               "nom": "Tamale",
               "description": "Northern Region Hub",
+            "lat": 9.4008,
+            "lng": -0.8393,
               "universites": [
                   {
                       "id": "UDS_GH",
@@ -2234,6 +2374,8 @@ export const PANAFRICAN_DATA = {
               "id": "TAKORADI_TARKWA",
               "nom": "Takoradi & Tarkwa",
               "description": "Western Mining & Oil Region",
+            "lat": 4.8845,
+            "lng": -1.7554,
               "universites": [
                   {
                       "id": "UMAT_TARKWA",
@@ -2271,6 +2413,8 @@ export const PANAFRICAN_DATA = {
               "id": "BANJUL_SERREKUNDA",
               "nom": "Banjul & Serrekunda",
               "description": "Greater Banjul Area",
+            "lat": 13.4383,
+            "lng": -16.678,
               "universites": [
                   {
                       "id": "UTG",
@@ -2330,6 +2474,8 @@ export const PANAFRICAN_DATA = {
               "id": "LAGOS",
               "nom": "Lagos",
               "description": "Commercial Capital & Major Student Hub",
+            "lat": 6.5244,
+            "lng": 3.3792,
               "universites": [
                   {
                       "id": "UNILAG",
@@ -2379,6 +2525,8 @@ export const PANAFRICAN_DATA = {
               "id": "ABUJA",
               "nom": "Abuja",
               "description": "Federal Capital Territory",
+            "lat": 9.0765,
+            "lng": 7.3986,
               "universites": [
                   {
                       "id": "UNIABUJA",
@@ -2416,6 +2564,8 @@ export const PANAFRICAN_DATA = {
               "id": "IBADAN",
               "nom": "Ibadan",
               "description": "Premier University City of Nigeria",
+            "lat": 7.3775,
+            "lng": 3.947,
               "universites": [
                   {
                       "id": "UI",
@@ -2444,6 +2594,8 @@ export const PANAFRICAN_DATA = {
               "id": "NSUKKA_ENUGU",
               "nom": "Nsukka & Enugu",
               "description": "South-East Premier Academic Center",
+            "lat": 6.8569,
+            "lng": 7.3958,
               "universites": [
                   {
                       "id": "UNN",
@@ -2472,6 +2624,8 @@ export const PANAFRICAN_DATA = {
               "id": "ZARIA",
               "nom": "Zaria",
               "description": "Northern Premier Academic Center",
+            "lat": 11.0855,
+            "lng": 7.7199,
               "universites": [
                   {
                       "id": "ABU_ZARIA",
@@ -2490,6 +2644,8 @@ export const PANAFRICAN_DATA = {
               "id": "ILE_IFE",
               "nom": "Ile-Ife",
               "description": "Cradle of Yoruba & Great Academic Hub",
+            "lat": 7.4833,
+            "lng": 4.5667,
               "universites": [
                   {
                       "id": "OAU_IFE",
@@ -2508,6 +2664,8 @@ export const PANAFRICAN_DATA = {
               "id": "BENIN_CITY",
               "nom": "Benin City",
               "description": "Mid-West Academic Center",
+            "lat": 6.335,
+            "lng": 5.6037,
               "universites": [
                   {
                       "id": "UNIBEN",
@@ -2526,6 +2684,8 @@ export const PANAFRICAN_DATA = {
               "id": "PORT_HARCOURT",
               "nom": "Port Harcourt",
               "description": "Niger Delta Oil City & Student Hub",
+            "lat": 4.8156,
+            "lng": 7.0498,
               "universites": [
                   {
                       "id": "UNIPORT",
@@ -2554,6 +2714,8 @@ export const PANAFRICAN_DATA = {
               "id": "KANO",
               "nom": "Kano",
               "description": "Historic Commercial City",
+            "lat": 12.0022,
+            "lng": 8.592,
               "universites": [
                   {
                       "id": "BUK_KANO",
@@ -2584,6 +2746,8 @@ export const PANAFRICAN_DATA = {
               "id": "NAIROBI",
               "nom": "Nairobi",
               "description": "Capital & Premier Academic Hub",
+            "lat": -1.2921,
+            "lng": 36.8219,
               "universites": [
                   {
                       "id": "UON",
@@ -2656,6 +2820,8 @@ export const PANAFRICAN_DATA = {
               "id": "ELDORET",
               "nom": "Eldoret",
               "description": "North Rift Academic Hub",
+            "lat": 0.5143,
+            "lng": 35.2698,
               "universites": [
                   {
                       "id": "MOI",
@@ -2684,6 +2850,8 @@ export const PANAFRICAN_DATA = {
               "id": "MOMBASA",
               "nom": "Mombasa",
               "description": "Coastal Hub & Blue Economy",
+            "lat": -4.0435,
+            "lng": 39.6682,
               "universites": [
                   {
                       "id": "TUM_MOMBASA",
@@ -2701,6 +2869,8 @@ export const PANAFRICAN_DATA = {
               "id": "NAKURU",
               "nom": "Nakuru",
               "description": "Rift Valley Agricultural Academic Center",
+            "lat": -0.3031,
+            "lng": 36.08,
               "universites": [
                   {
                       "id": "EGERTON",
@@ -2718,6 +2888,8 @@ export const PANAFRICAN_DATA = {
               "id": "KISUMU",
               "nom": "Kisumu",
               "description": "Lake Victoria Region Hub",
+            "lat": -0.0917,
+            "lng": 34.768,
               "universites": [
                   {
                       "id": "MASENO",
@@ -2747,6 +2919,8 @@ export const PANAFRICAN_DATA = {
               "id": "ALGER",
               "nom": "Alger",
               "description": "Capitale & Grand Pôle Universitaire",
+            "lat": 36.7538,
+            "lng": 3.0588,
               "universites": [
                   {
                       "id": "UNIV_ALGER1",
@@ -2808,6 +2982,8 @@ export const PANAFRICAN_DATA = {
               "id": "ORAN",
               "nom": "Oran",
               "description": "Capitale de l'Ouest Algérien",
+            "lat": 35.6987,
+            "lng": -0.6349,
               "universites": [
                   {
                       "id": "UNIV_ORAN1",
@@ -2846,6 +3022,8 @@ export const PANAFRICAN_DATA = {
               "id": "CONSTANTINE",
               "nom": "Constantine",
               "description": "Ville des Ponts & Cité du Savoir",
+            "lat": 36.365,
+            "lng": 6.6147,
               "universites": [
                   {
                       "id": "UNIV_CONST1",
@@ -2882,6 +3060,8 @@ export const PANAFRICAN_DATA = {
               "id": "ANNABA",
               "nom": "Annaba",
               "description": "Cité Coquette & Pôle Universitaire de l'Est",
+            "lat": 36.9,
+            "lng": 7.7667,
               "universites": [
                   {
                       "id": "UNIV_ANNABA",
@@ -2900,6 +3080,8 @@ export const PANAFRICAN_DATA = {
               "id": "SETIF",
               "nom": "Sétif",
               "description": "Capitale des Hauts Plateaux",
+            "lat": 36.1911,
+            "lng": 5.4137,
               "universites": [
                   {
                       "id": "UNIV_SETIF1",
@@ -2926,6 +3108,8 @@ export const PANAFRICAN_DATA = {
               "id": "TIZI_OUZOU",
               "nom": "Tizi Ouzou",
               "description": "Grande Kabylie",
+            "lat": 36.7118,
+            "lng": 4.0459,
               "universites": [
                   {
                       "id": "UNIV_TIZI",
@@ -2944,6 +3128,8 @@ export const PANAFRICAN_DATA = {
               "id": "TLEMCEN",
               "nom": "Tlemcen",
               "description": "Cité d'Histoire et d'Art",
+            "lat": 34.8783,
+            "lng": -1.315,
               "universites": [
                   {
                       "id": "UNIV_TLEMCEN",
@@ -2974,6 +3160,8 @@ export const PANAFRICAN_DATA = {
               "id": "TUNIS",
               "nom": "Tunis & Grand Tunis",
               "description": "Capitale & Grand Pôle Universitaire",
+            "lat": 36.8065,
+            "lng": 10.1815,
               "universites": [
                   {
                       "id": "UTUNIS",
@@ -3034,6 +3222,8 @@ export const PANAFRICAN_DATA = {
               "id": "SOUSSE",
               "nom": "Sousse",
               "description": "Perle du Sahel & Pôle Médical/Technologique",
+            "lat": 35.8254,
+            "lng": 10.6369,
               "universites": [
                   {
                       "id": "USOUSSE",
@@ -3061,6 +3251,8 @@ export const PANAFRICAN_DATA = {
               "id": "SFAX",
               "nom": "Sfax",
               "description": "Capitale Économique du Sud & Cité Scientifique",
+            "lat": 34.7406,
+            "lng": 10.7603,
               "universites": [
                   {
                       "id": "USFAX",
@@ -3088,6 +3280,8 @@ export const PANAFRICAN_DATA = {
               "id": "MONASTIR",
               "nom": "Monastir",
               "description": "Cité Médicale et Technologique du Sahel",
+            "lat": 35.777,
+            "lng": 10.8262,
               "universites": [
                   {
                       "id": "UMONASTIR",
@@ -3114,6 +3308,8 @@ export const PANAFRICAN_DATA = {
               "id": "KAIROUAN",
               "nom": "Kairouan",
               "description": "Capitale Historique & Centre Universitaire",
+            "lat": 35.6781,
+            "lng": 10.0963,
               "universites": [
                   {
                       "id": "UKAIROUAN",
@@ -3143,6 +3339,8 @@ export const PANAFRICAN_DATA = {
               "id": "BISSAU",
               "nom": "Bissau",
               "description": "Capitale & Centre Universitaire",
+            "lat": 11.8632,
+            "lng": -15.5977,
               "universites": [
                   {
                       "id": "UAC_GW",
@@ -3182,6 +3380,8 @@ export const PANAFRICAN_DATA = {
               "id": "PRAIA",
               "nom": "Praia",
               "description": "Île de Santiago",
+            "lat": 14.933,
+            "lng": -23.5133,
               "universites": [
                   {
                       "id": "UNICV",
@@ -3221,6 +3421,8 @@ export const PANAFRICAN_DATA = {
               "id": "FREETOWN",
               "nom": "Freetown",
               "description": "Capital City & Mount Aureol",
+            "lat": 8.484,
+            "lng": -13.2299,
               "universites": [
                   {
                       "id": "FBC",
@@ -3261,6 +3463,8 @@ export const PANAFRICAN_DATA = {
               "id": "MONROVIA",
               "nom": "Monrovia",
               "description": "Montserrado County",
+            "lat": 6.3005,
+            "lng": -10.7969,
               "universites": [
                   {
                       "id": "ULIBERIA",
@@ -3300,6 +3504,8 @@ export const PANAFRICAN_DATA = {
               "id": "BANGUI",
               "nom": "Bangui",
               "description": "Capitale & Grand Pôle",
+            "lat": 4.3947,
+            "lng": 18.5582,
               "universites": [
                   {
                       "id": "UBANGUI",
@@ -3339,6 +3545,8 @@ export const PANAFRICAN_DATA = {
               "id": "BUJUMBURA",
               "nom": "Bujumbura",
               "description": "Capitale Économique",
+            "lat": -3.3822,
+            "lng": 29.3644,
               "universites": [
                   {
                       "id": "UBURUNDI",
@@ -3379,6 +3587,8 @@ export const PANAFRICAN_DATA = {
               "id": "ANTANANARIVO",
               "nom": "Antananarivo",
               "description": "Capitale des Hautes Terres & Grand Pôle",
+            "lat": -18.8792,
+            "lng": 47.5079,
               "universites": [
                   {
                       "id": "UANTANANARIVO",
@@ -3416,6 +3626,8 @@ export const PANAFRICAN_DATA = {
               "id": "TOAMASINA",
               "nom": "Toamasina (Tamatave)",
               "description": "Grand Port de l'Est",
+            "lat": -18.1492,
+            "lng": 49.4023,
               "universites": [
                   {
                       "id": "UTOAMASINA",
@@ -3433,6 +3645,8 @@ export const PANAFRICAN_DATA = {
               "id": "FIANARANTSOA",
               "nom": "Fianarantsoa",
               "description": "Capitale Intellectuelle Betsileo",
+            "lat": -21.4536,
+            "lng": 47.0858,
               "universites": [
                   {
                       "id": "UFIANARANTSOA",
@@ -3450,6 +3664,8 @@ export const PANAFRICAN_DATA = {
               "id": "MAHAJANGA",
               "nom": "Mahajanga (Majunga)",
               "description": "Cité des Fleurs & Côte Ouest",
+            "lat": -15.7167,
+            "lng": 46.3167,
               "universites": [
                   {
                       "id": "UMAJUNGA",
@@ -3479,6 +3695,8 @@ export const PANAFRICAN_DATA = {
               "id": "KAMPALA",
               "nom": "Kampala",
               "description": "Capital & Premier Academic Center",
+            "lat": 0.3476,
+            "lng": 32.5825,
               "universites": [
                   {
                       "id": "MAKERERE",
@@ -3528,6 +3746,8 @@ export const PANAFRICAN_DATA = {
               "id": "MBARARA",
               "nom": "Mbarara",
               "description": "Western Academic Center",
+            "lat": -0.6072,
+            "lng": 30.6545,
               "universites": [
                   {
                       "id": "MUST_UG",
@@ -3545,6 +3765,8 @@ export const PANAFRICAN_DATA = {
               "id": "GULU",
               "nom": "Gulu",
               "description": "Northern Hub",
+            "lat": 2.7747,
+            "lng": 32.299,
               "universites": [
                   {
                       "id": "GULU_UNIV",
@@ -3574,6 +3796,8 @@ export const PANAFRICAN_DATA = {
               "id": "DAR_ES_SALAAM",
               "nom": "Dar es Salaam",
               "description": "Commercial Capital & Coastal Academic Hub",
+            "lat": -6.7924,
+            "lng": 39.2083,
               "universites": [
                   {
                       "id": "UDSM",
@@ -3623,6 +3847,8 @@ export const PANAFRICAN_DATA = {
               "id": "DODOMA",
               "nom": "Dodoma",
               "description": "National Capital",
+            "lat": -6.163,
+            "lng": 35.7516,
               "universites": [
                   {
                       "id": "UDOM_TZ",
@@ -3640,6 +3866,8 @@ export const PANAFRICAN_DATA = {
               "id": "ARUSHA",
               "nom": "Arusha",
               "description": "East African Community Hub & Science Pôle",
+            "lat": -3.3869,
+            "lng": 36.683,
               "universites": [
                   {
                       "id": "NM_AIST",
@@ -3657,6 +3885,8 @@ export const PANAFRICAN_DATA = {
               "id": "MOROGORO",
               "nom": "Morogoro",
               "description": "Agricultural Capital",
+            "lat": -6.821,
+            "lng": 37.6612,
               "universites": [
                   {
                       "id": "SUA_MORO",
@@ -3686,6 +3916,8 @@ export const PANAFRICAN_DATA = {
               "id": "LE_CAIRE",
               "nom": "Le Caire & Gizeh",
               "description": "Grand Caire & Premier Pôle Universitaire du Monde Arabe",
+            "lat": 30.0444,
+            "lng": 31.2357,
               "universites": [
                   {
                       "id": "CAIRO_UNIV",
@@ -3746,6 +3978,8 @@ export const PANAFRICAN_DATA = {
               "id": "ALEXANDRIE",
               "nom": "Alexandrie",
               "description": "Perle de la Méditerranée & Grand Campus Côtier",
+            "lat": 31.2001,
+            "lng": 29.9187,
               "universites": [
                   {
                       "id": "ALEX_UNIV",
@@ -3775,6 +4009,8 @@ export const PANAFRICAN_DATA = {
               "id": "MANSOURA",
               "nom": "Mansourah",
               "description": "Capitale Médicale du Delta du Nil",
+            "lat": 31.0409,
+            "lng": 31.3785,
               "universites": [
                   {
                       "id": "MANSOURA_UNIV",
@@ -3793,6 +4029,8 @@ export const PANAFRICAN_DATA = {
               "id": "ASSIOUT",
               "nom": "Assiout",
               "description": "Capitale Universitaire de Haute-Égypte",
+            "lat": 27.1809,
+            "lng": 31.1837,
               "universites": [
                   {
                       "id": "ASSIUT_UNIV",
@@ -3822,6 +4060,8 @@ export const PANAFRICAN_DATA = {
               "id": "ADDIS_ABEBA",
               "nom": "Addis-Abeba",
               "description": "Diplomatic & Academic Capital of Africa",
+            "lat": 9.03,
+            "lng": 38.74,
               "universites": [
                   {
                       "id": "AAU",
@@ -3853,6 +4093,8 @@ export const PANAFRICAN_DATA = {
               "id": "JOHANNESBURG",
               "nom": "Johannesburg",
               "description": "Gauteng Commercial & Academic Powerhouse",
+            "lat": -26.2041,
+            "lng": 28.0473,
               "universites": [
                   {
                       "id": "WITS",
@@ -3884,6 +4126,8 @@ export const PANAFRICAN_DATA = {
               "id": "CAPE_TOWN",
               "nom": "Cape Town & Stellenbosch",
               "description": "Western Cape World-Class Academic Hub",
+            "lat": -33.9249,
+            "lng": 18.4241,
               "universites": [
                   {
                       "id": "UCT",
@@ -3934,6 +4178,8 @@ export const PANAFRICAN_DATA = {
               "id": "PRETORIA",
               "nom": "Pretoria",
               "description": "Administrative Capital",
+            "lat": -25.7479,
+            "lng": 28.2293,
               "universites": [
                   {
                       "id": "UP_ZA",
@@ -3973,6 +4219,8 @@ export const PANAFRICAN_DATA = {
               "id": "DURBAN",
               "nom": "Durban",
               "description": "KwaZulu-Natal Coastal Academic Hub",
+            "lat": -29.8587,
+            "lng": 31.0218,
               "universites": [
                   {
                       "id": "UKZN",
@@ -4002,6 +4250,8 @@ export const PANAFRICAN_DATA = {
               "id": "BLOEMFONTEIN",
               "nom": "Bloemfontein",
               "description": "Free State Judicial Capital",
+            "lat": -29.1183,
+            "lng": 26.2249,
               "universites": [
                   {
                       "id": "UFS_BLOEM",
@@ -4020,6 +4270,8 @@ export const PANAFRICAN_DATA = {
               "id": "GQEBERHA",
               "nom": "Gqeberha (Port Elizabeth)",
               "description": "Eastern Cape Hub",
+            "lat": -33.9608,
+            "lng": 25.6022,
               "universites": [
                   {
                       "id": "NMU_PE",
@@ -4049,6 +4301,8 @@ export const PANAFRICAN_DATA = {
               "id": "LUANDA",
               "nom": "Luanda",
               "description": "Capitale & Grand Pôle Universitaire",
+            "lat": -8.839,
+            "lng": 13.2894,
               "universites": [
                   {
                       "id": "UAN",
@@ -4090,6 +4344,8 @@ export const PANAFRICAN_DATA = {
               "id": "GABORONE",
               "nom": "Gaborone",
               "description": "Capital City Hub",
+            "lat": -24.6282,
+            "lng": 25.9231,
               "universites": [
                   {
                       "id": "UB_BW",
@@ -4130,6 +4386,8 @@ export const PANAFRICAN_DATA = {
               "id": "MORONI",
               "nom": "Moroni",
               "description": "Grande Comore (Ngazidja)",
+            "lat": -11.7172,
+            "lng": 43.2473,
               "universites": [
                   {
                       "id": "UDDC",
@@ -4160,6 +4418,8 @@ export const PANAFRICAN_DATA = {
               "id": "DJIBOUTI_VILLE",
               "nom": "Djibouti-Ville",
               "description": "Capitale Universitaire",
+            "lat": 11.5721,
+            "lng": 43.1456,
               "universites": [
                   {
                       "id": "UDJIBOUTI",
@@ -4190,6 +4450,8 @@ export const PANAFRICAN_DATA = {
               "id": "MALABO",
               "nom": "Malabo",
               "description": "Île de Bioko",
+            "lat": 3.7504,
+            "lng": 8.7832,
               "universites": [
                   {
                       "id": "UNGE_MALABO",
@@ -4208,6 +4470,8 @@ export const PANAFRICAN_DATA = {
               "id": "BATA",
               "nom": "Bata",
               "description": "Région Continentale",
+            "lat": 1.8631,
+            "lng": 9.7658,
               "universites": [
                   {
                       "id": "UNGE_BATA",
@@ -4237,6 +4501,8 @@ export const PANAFRICAN_DATA = {
               "id": "ASMARA",
               "nom": "Asmara",
               "description": "Capital City",
+            "lat": 15.3229,
+            "lng": 38.9251,
               "universites": [
                   {
                       "id": "EIT_ER",
@@ -4267,6 +4533,8 @@ export const PANAFRICAN_DATA = {
               "id": "KWALUSENI_MBABANE",
               "nom": "Kwaluseni / Mbabane",
               "description": "Academic Corridor",
+            "lat": -26.4789,
+            "lng": 31.3039,
               "universites": [
                   {
                       "id": "UNESWA",
@@ -4297,6 +4565,8 @@ export const PANAFRICAN_DATA = {
               "id": "ROMA_MASERU",
               "nom": "Roma / Maseru",
               "description": "Maseru District",
+            "lat": -29.45,
+            "lng": 27.7,
               "universites": [
                   {
                       "id": "NUL_LS",
@@ -4326,6 +4596,8 @@ export const PANAFRICAN_DATA = {
               "id": "TRIPOLI",
               "nom": "Tripoli",
               "description": "Capital & University City",
+            "lat": 32.8872,
+            "lng": 13.1913,
               "universites": [
                   {
                       "id": "UNIV_TRIPOLI",
@@ -4344,6 +4616,8 @@ export const PANAFRICAN_DATA = {
               "id": "BENGHAZI",
               "nom": "Benghazi",
               "description": "Cyrenaica Academic Hub",
+            "lat": 32.1167,
+            "lng": 20.0667,
               "universites": [
                   {
                       "id": "UNIV_BENGHAZI",
@@ -4373,6 +4647,8 @@ export const PANAFRICAN_DATA = {
               "id": "LILONGWE",
               "nom": "Lilongwe",
               "description": "Capital City",
+            "lat": -13.9626,
+            "lng": 33.7741,
               "universites": [
                   {
                       "id": "LUANAR",
@@ -4391,6 +4667,8 @@ export const PANAFRICAN_DATA = {
               "id": "BLANTYRE_ZOMBA",
               "nom": "Blantyre / Zomba",
               "description": "Southern Academic Region",
+            "lat": -15.7861,
+            "lng": 35.0058,
               "universites": [
                   {
                       "id": "UNIMA",
@@ -4421,6 +4699,8 @@ export const PANAFRICAN_DATA = {
               "id": "REDUIT_PORT_LOUIS",
               "nom": "Réduit & Plaines Wilhems",
               "description": "Campus Universitaire Central",
+            "lat": -20.2319,
+            "lng": 57.4989,
               "universites": [
                   {
                       "id": "UOM_MU",
@@ -4461,6 +4741,8 @@ export const PANAFRICAN_DATA = {
               "id": "MAPUTO",
               "nom": "Maputo",
               "description": "Capital & Academic Center",
+            "lat": -25.9692,
+            "lng": 32.5732,
               "universites": [
                   {
                       "id": "UEM_MZ",
@@ -4500,6 +4782,8 @@ export const PANAFRICAN_DATA = {
               "id": "WINDHOEK",
               "nom": "Windhoek",
               "description": "Khomas Region",
+            "lat": -22.5609,
+            "lng": 17.0658,
               "universites": [
                   {
                       "id": "UNAM_NA",
@@ -4540,6 +4824,8 @@ export const PANAFRICAN_DATA = {
               "id": "SAO_TOME_VILLE",
               "nom": "São Tomé",
               "description": "Capitale Insulaire",
+            "lat": 0.3365,
+            "lng": 6.7273,
               "universites": [
                   {
                       "id": "USTP",
@@ -4570,6 +4856,8 @@ export const PANAFRICAN_DATA = {
               "id": "VICTORIA_MAHE",
               "nom": "Victoria & Mahé",
               "description": "Île Principale de Mahé",
+            "lat": -4.6191,
+            "lng": 55.4513,
               "universites": [
                   {
                       "id": "UNISEY",
@@ -4600,6 +4888,8 @@ export const PANAFRICAN_DATA = {
               "id": "MOGADISCIO",
               "nom": "Mogadiscio",
               "description": "Banaadir Academic Center",
+            "lat": 2.0469,
+            "lng": 45.3182,
               "universites": [
                   {
                       "id": "SNU_SO",
@@ -4640,6 +4930,8 @@ export const PANAFRICAN_DATA = {
               "id": "KHARTOUM",
               "nom": "Khartoum",
               "description": "Nile Confluence Academic Hub",
+            "lat": 15.5007,
+            "lng": 32.5599,
               "universites": [
                   {
                       "id": "UNIV_KHARTOUM",
@@ -4679,6 +4971,8 @@ export const PANAFRICAN_DATA = {
               "id": "DJOUBA",
               "nom": "Djouba (Juba)",
               "description": "Central Equatoria",
+            "lat": 4.8594,
+            "lng": 31.5713,
               "universites": [
                   {
                       "id": "UNIV_JUBA",
@@ -4710,6 +5004,8 @@ export const PANAFRICAN_DATA = {
               "id": "LUSAKA",
               "nom": "Lusaka",
               "description": "Capital Academic Hub",
+            "lat": -15.3875,
+            "lng": 28.3228,
               "universites": [
                   {
                       "id": "UNZA",
@@ -4729,6 +5025,8 @@ export const PANAFRICAN_DATA = {
               "id": "KITWE",
               "nom": "Kitwe",
               "description": "Copperbelt Academic Hub",
+            "lat": -12.8024,
+            "lng": 28.2132,
               "universites": [
                   {
                       "id": "CBU_ZM",
@@ -4758,6 +5056,8 @@ export const PANAFRICAN_DATA = {
               "id": "HARARE",
               "nom": "Harare",
               "description": "Capital City Academic Hub",
+            "lat": -17.8252,
+            "lng": 31.0335,
               "universites": [
                   {
                       "id": "UZ_ZW",
@@ -4776,6 +5076,8 @@ export const PANAFRICAN_DATA = {
               "id": "BULAWAYO",
               "nom": "Bulawayo",
               "description": "Matabeleland Hub",
+            "lat": -20.15,
+            "lng": 28.5833,
               "universites": [
                   {
                       "id": "NUST_ZW",

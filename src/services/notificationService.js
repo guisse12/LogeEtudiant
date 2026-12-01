@@ -22,12 +22,14 @@ import { db, auth } from '../config/firebase';
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
   }),
 });
 
-const EXPO_PROJECT_ID = 'a2e4b902-d4ed-4b0c-8cf9-5a1bd73e68b6';
+const EXPO_PROJECT_ID = '552126bd-e127-4f9f-9ef5-725a27ea4fea';
 
 /**
  * Enregistre le token de notification Push pour l'utilisateur connecté
